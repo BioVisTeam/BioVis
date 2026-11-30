@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -11,10 +12,11 @@ const nm = (p) => path.resolve(here, "node_modules", p);
 // The D3 code lives in ../d3-visualisations, outside app/, so bare imports from it
 // are aliased to app/node_modules and the dev server may serve the repo root.
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   base: process.env.GITHUB_ACTIONS ? "/BioVis/" : "/",
   resolve: {
     alias: [
+      { find: /^@\//, replacement: path.resolve(here, "src") + "/" },
       { find: /^d3$/, replacement: nm("d3") },
       { find: /^react$/, replacement: nm("react") },
       { find: /^react\/(.*)$/, replacement: nm("react") + "/$1" },

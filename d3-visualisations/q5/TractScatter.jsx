@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import * as d3 from "d3";
 import { BOROUGHS, MUTED, HILITE, PIN_W } from "../../app/src/lib/constants.js";
 import { useAppState } from "../../app/src/state/AppState.jsx";
+import { dur } from "../shared/motion.js";
 
 const W = 600, H = 380, M = { t: 14, r: 16, b: 48, l: 64 };
 const BOROUGH_STYLE = {
@@ -22,6 +23,7 @@ export default function TractScatter({ tracts, xCut, yCut, ariaLabel }) {
   const ref = useRef(null);
   const { state, set, togglePin } = useAppState();
   const [shown, setShown] = useState(BOROUGHS);
+  const drawn = useRef(null), drawnAt = useRef(0);   // the `tracts` array last animated in: dots fade and grow only when it changes
   const toggle = (b) => setShown((s) => (s.includes(b) ? s.filter((x) => x !== b) : [...s, b]));
   const pinned = state.pinned?.kind === "tract" ? state.pinned.id : null;
   useEffect(() => {
@@ -63,6 +65,15 @@ export default function TractScatter({ tracts, xCut, yCut, ariaLabel }) {
     // Pinned tract: bigger symbol with the highlight outline, on top.
     dots.filter((p) => p.id === pinned).attr("d", (p) => d3.symbol(BOROUGH_STYLE[p.borough].shape, 260)())
       .attr("stroke", HILITE).attr("stroke-width", PIN_W).attr("opacity", 1).raise();
+    if (drawn.current !== tracts) {
+      drawn.current = tracts; drawnAt.current = performance.now();
+      const at = (p) => `translate(${x(p.x)},${y(p.y)})`, finalOp = (p) => (p.id === pinned ? 1 : p.small ? 0.9 : 0.7);
+      dots.attr("opacity", 0).attr("transform", (p) => `${at(p)} scale(0.2)`)
+        .transition().duration(dur(600)).delay((p, i) => dur(Math.min(i, 400) * 1.2)).ease(d3.easeCubicOut)
+        .attr("opacity", finalOp).attr("transform", (p) => `${at(p)} scale(1)`);
+    }
+    // A cleanup in the middle of the entrance (React StrictMode re-run) must let the entrance play again.
+    return () => { svg.selectAll("*").interrupt(); if (performance.now() - drawnAt.current < 100) drawn.current = null; };
   }, [tracts, xCut, yCut, shown, set, togglePin, pinned]);
 
   return (

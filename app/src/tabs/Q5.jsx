@@ -3,7 +3,7 @@
 // adding condition counts would count the same person more than once.
 import { useEffect, useMemo, useState } from "react";
 import * as d3 from "d3";
-import { CONDITIONS, COND_LABEL } from "../lib/constants.js";
+import { QBY, CONDITIONS, COND_LABEL } from "../lib/constants.js";
 import { fmt1, fmtInt } from "../lib/format.js";
 import { q5Points, q5SummaryOfPoints, parseAsthmaCsv } from "../lib/q5.js";
 import { useData } from "../data/DataProvider.jsx";
@@ -24,6 +24,7 @@ export default function Q5() {
     () => (cond === "CASTHMA" ? asthma : q5Points(data.nycTracts, cond)),
     [data.nycTracts, cond, asthma],
   );
+  const xById = useMemo(() => new Map(points.map((p) => [p.id, p.x])), [points]);
   const summary = useMemo(() => q5SummaryOfPoints(points), [points]);
   const q = summary.quadrants;
   const label = cond === "CASTHMA" ? "Asthma" : COND_LABEL[cond];
@@ -31,7 +32,7 @@ export default function Q5() {
   return (
     <Question
       title="Q5. Rate vs affected adults in NYC tracts"
-      question="Do the tracts with the highest prevalence also have the most affected adults?"
+      question={QBY.q5.question}
       answer={`Not always. Among the ${fmtInt(summary.eligible)} NYC tracts with 500 or more adults, ${fmtInt(q.highRateFewPeople)} are in the top 10% for rate but not for number of affected adults, and ${fmtInt(q.highRateManyPeople)} are in the top 10% for both (${label}).`}
       read="Each dot is a NYC tract. The x-axis is the crude prevalence (%), the y-axis is the estimated number of affected adults (crude prevalence times adults 18 and over). Shape and colour both show the borough. Hollow dots are tracts with fewer than 500 adults; they are drawn but not ranked. Dashed lines mark the top 10% of each axis, computed on the ranked tracts only."
       shows={[
@@ -59,7 +60,8 @@ export default function Q5() {
             ariaLabel={`NYC tracts: ${label} rate against estimated affected adults`} />
         </div>
         <aside className="side">
-          <HoverCard kinds={["tract"]} nycOnly />
+          <HoverCard kinds={["tract"]} nycOnly cond={cond} label={label}
+            getValue={cond === "CASTHMA" ? (t) => xById.get(t.id) : undefined} />
         </aside>
       </div>
     </Question>

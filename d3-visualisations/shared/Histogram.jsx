@@ -8,6 +8,7 @@ import { useEffect, useRef } from "react";
 import * as d3 from "d3";
 import { BAR, BAR_SOFT, INK, MUTED } from "../../app/src/lib/constants.js";
 import { ensureDefs } from "../shared/patterns.js";
+import { dur } from "../shared/motion.js";
 
 const W = 320, H = 150, M = { t: 10, r: 10, b: 28, l: 44 };
 
@@ -16,6 +17,7 @@ export default function Histogram({ values, xLabel, brushRange, onBrush }) {
   const scaleRef = useRef(null);
   const brushRef = useRef(null);
   const gRef = useRef(null);
+  const grownAt = useRef(0), grown = useRef(false);      // bars grow on first mount only; later value changes redraw at once
   const onBrushRef = useRef(onBrush);
   onBrushRef.current = onBrush;
 
@@ -37,8 +39,11 @@ export default function Histogram({ values, xLabel, brushRange, onBrush }) {
       .attr("height", H - M.b - M.t).attr("fill", BAR_SOFT).attr("opacity", 0.35);
     svg.append("g").selectAll("rect").data(bins).join("rect")
       .attr("x", (b) => x(b.x0) + 1).attr("width", (b) => Math.max(0, x(b.x1) - x(b.x0) - 2))
-      .attr("y", (b) => y(b.length)).attr("height", (b) => y(0) - y(b.length))
-      .attr("fill", BAR);
+      .attr("fill", BAR)
+      .attr("y", (b) => (grown.current ? y(b.length) : y(0))).attr("height", (b) => (grown.current ? y(0) - y(b.length) : 0))
+      .call((r) => { if (!grown.current) r.transition().duration(dur(700)).delay((b, i) => dur(i * 8)).ease(d3.easeCubicOut).attr("y", (b) => y(b.length)).attr("height", (b) => y(0) - y(b.length)); });
+    if (!grown.current) grownAt.current = performance.now();
+    grown.current = true;
     svg.append("line").attr("x1", x(med)).attr("x2", x(med)).attr("y1", M.t).attr("y2", H - M.b)
       .attr("stroke", INK).attr("stroke-dasharray", "3 2");
     svg.append("g").attr("transform", `translate(0,${H - M.b})`)
@@ -55,6 +60,7 @@ export default function Histogram({ values, xLabel, brushRange, onBrush }) {
       onBrushRef.current(e.selection ? [x.invert(e.selection[0]), x.invert(e.selection[1])] : null);
     });
     gRef.current = svg.append("g").attr("class", "brush").call(brushRef.current);
+    return () => { svg.selectAll("*").interrupt(); if (performance.now() - grownAt.current < 100) grown.current = false; }; // StrictMode re-run replays
   }, [values, xLabel]);
 
   // Keep the drawn selection in step with the shared brush.

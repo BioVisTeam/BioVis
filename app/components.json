@@ -1,0 +1,9 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "default",
+  "rsc": false,
+  "tsx": false,
+  "tailwind": { "config": "", "css": "src/tailwind.css", "baseColor": "neutral", "cssVariables": false },
+  "aliases": { "components": "@/components", "utils": "@/lib/utils", "ui": "@/components/ui" },
+  "registries": { "@componentry": "https://componentry.dev/r/{name}.json", "@kokonutui": "https://kokonutui.com/r/{name}.json" }
+}

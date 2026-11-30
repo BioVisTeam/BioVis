@@ -1,10 +1,11 @@
 // Q2: what the county average hides inside NYC. Tract map + borough box plots, crude values.
 import { useCallback, useMemo } from "react";
 import * as d3 from "d3";
-import { BOROUGHS, CONDITIONS, COND_LABEL, SURFACE } from "../lib/constants.js";
+import { QBY, BOROUGHS, CONDITIONS, COND_LABEL, SURFACE } from "../lib/constants.js";
 import { FILL_DOTS, FILL_SMALL } from "../../../d3-visualisations/shared/patterns.js";
 import { makeScale } from "../lib/scales.js";
 import { fmt1, pct } from "../lib/format.js";
+import SmoothTab from "@/components/ui/smooth-tab";
 import { useAppState } from "../state/AppState.jsx";
 import { useData, useNycGeo } from "../data/DataProvider.jsx";
 import TractChoro from "../../../d3-visualisations/q2/TractChoro.jsx";
@@ -12,6 +13,8 @@ import Boxplots from "../../../d3-visualisations/q2/Boxplots.jsx";
 import Legend from "../components/Legend.jsx";
 import HoverCard from "../components/HoverCard.jsx";
 import Question from "../components/Question.jsx";
+
+const COND_ITEMS = CONDITIONS.map((c) => ({ id: c.key, title: c.label }));
 
 export default function Q2() {
   const data = useData();
@@ -61,7 +64,7 @@ export default function Q2() {
   return (
     <Question
       title="Q2. What a county average hides inside NYC"
-      question="Within NYC, how much do census tracts differ from the county value?"
+      question={QBY.q2.question}
       answer="A lot. In Manhattan, the diabetes county value is 8.9%, but tracts run from 1.7% to 28.8%, and 54% of Manhattan tracts sit more than 3 points from the county value."
       read="The map colours NYC tracts by five equal-count classes across all NYC tracts with 500 or more adults (crude values). White hatch: fewer than 500 adults, excluded from statistics. Dotted: no estimate. The box plots show each borough's tracts on one y-scale: dots are tracts, the box is the middle 50%, whiskers run from p10 to p90, and the red diamond is the county value. Drag down the box plot to brush a range of values; tracts in the range are highlighted on the map. Click a borough name to zoom to it. Hover a tract for its value, CI, adults and difference from the county."
       shows={[
@@ -76,11 +79,7 @@ export default function Q2() {
       ]}
     >
       <div className="cond-picker">
-        {CONDITIONS.map((c) => (
-          <button key={c.key} className={c.key === cond ? "pill active" : "pill"} onClick={() => set({ cond: c.key, brush: null })}>
-            {c.label}
-          </button>
-        ))}
+        <SmoothTab label="Condition" items={COND_ITEMS} value={cond} onChange={(k) => set({ cond: k, brush: null })} />
         {borough && <button className="pill" onClick={() => set({ borough: null })}>Show all NYC</button>}
       </div>
       <div className="q2-main">

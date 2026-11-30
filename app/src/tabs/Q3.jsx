@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from "react";
-import { COND_LABEL, NYC_FIPS } from "../lib/constants.js";
+import { QBY, COND_LABEL, NYC_FIPS } from "../lib/constants.js";
 import { spearman } from "../lib/stats.js";
 import { SVI_NAMES, Q3Q4_CONDITIONS } from "../lib/q3q4.js";
 import { useAppState } from "../state/AppState.jsx";
@@ -45,13 +45,13 @@ export default function Q3() {
   return (
     <Question
       title="Q3. Prevalence and SVI across counties"
-      question="How is prevalence associated with social vulnerability (SVI), and where does NYC sit?"
+      question={QBY.q3.question}
       answer={`${sviName} and ${COND_LABEL[cond].toLowerCase()} prevalence have a national Spearman rho of ${rho.toFixed(4)} across ${pairs.length.toLocaleString("en-US")} counties.`}
-      read="Each dot is a county: the selected SVI percentile on the x-axis (0 to 1, higher is more vulnerable) and the age-adjusted prevalence on the y-axis. NYC's five counties are red diamonds with labels. The histogram below uses the same brush as Q1: brushing a range outlines the counties in that range here. Gray dots retain their original opacity. The rho printed above is computed on the full national sample and does not change when you brush."
+      read="Each dot is a county: the selected SVI percentile on the x-axis (0 to 1, higher is more vulnerable) and the age-adjusted prevalence on the y-axis. NYC's five counties are amber diamonds with labels. The histogram below uses the same brush as Q1: brushing a range outlines the counties in that range here. Teal dots retain their original opacity. The rho printed above is computed on the full national sample and does not change when you brush."
       shows={[
         "Spearman rho, overall SVI vs prevalence (national): diabetes 0.7514, CHD 0.6188, high blood pressure 0.6000, COPD 0.4964, obesity 0.3408.",
         "Diabetes has the strongest association; obesity the weakest.",
-        "NYC's five counties are drawn as labelled red diamonds, so you can see where they fall against the national pattern.",
+        "NYC's five counties are drawn as labelled amber diamonds, so you can see where they fall against the national pattern.",
       ]}
       caveats={[
         "Association, not cause. Some SVI factors repeat PLACES model inputs: below 150% poverty (theme 1), age 65 and over and 17 and under (theme 2), and minority status (theme 3). So part of this correlation restates shared inputs.",

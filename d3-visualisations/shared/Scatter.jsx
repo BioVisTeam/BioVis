@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as d3 from "d3";
 import { useAppState } from "../../app/src/state/AppState.jsx";
+import { BAR, MARK, HILITE, BLUES } from "../../app/src/lib/constants.js";
 
 export default function Scatter({ points, sviName, disease, rho, ariaLabel }) {
   const ref = useRef(null);
@@ -54,7 +55,16 @@ export default function Scatter({ points, sviName, disease, rho, ariaLabel }) {
     scatterChart.append("rect")
       .attr("width", scatterInnerWidth)
       .attr("height", scatterInnerHeight)
-      .attr("fill", "#FAFAFA");
+      .attr("fill", "rgba(255,255,255,0.03)");
+
+    // Subtle gridlines, one per tick.
+    const grid = scatterChart.append("g").attr("class", "grid").style("pointer-events", "none");
+    grid.selectAll("line.gy").data(yAxis.ticks()).join("line").attr("class", "gy")
+      .attr("x1", 0).attr("x2", scatterInnerWidth).attr("y1", d => yAxis(d)).attr("y2", d => yAxis(d))
+      .attr("stroke", "rgba(255,255,255,0.07)");
+    grid.selectAll("line.gx").data(xAxis.ticks(6)).join("line").attr("class", "gx")
+      .attr("y1", 0).attr("y2", scatterInnerHeight).attr("x1", d => xAxis(d)).attr("x2", d => xAxis(d))
+      .attr("stroke", "rgba(255,255,255,0.07)");
 
     scatterChart.append("g")
       .attr("transform", `translate(0, ${scatterInnerHeight})`)
@@ -94,7 +104,7 @@ export default function Scatter({ points, sviName, disease, rho, ariaLabel }) {
       .attr("cx", d => xAxis(d.x))
       .attr("cy", d => yAxis(d.y))
       .attr("r", 1.6)
-      .attr("fill", "#6B7280")
+      .attr("fill", BAR)
       .attr("opacity", 0.4)
       .style("cursor", "pointer")
       .on("mouseenter", (event, d) => set({ hover: { id: d.id, kind: "county" } }))
@@ -128,8 +138,8 @@ export default function Scatter({ points, sviName, disease, rho, ariaLabel }) {
       .attr("transform", d =>
         `translate(${xAxis(d.x)},${yAxis(d.y)})`
       )
-      .attr("fill", "#C61C30")
-      .attr("opacity", 0.65)
+      .attr("fill", MARK)
+      .attr("opacity", 0.95)
       .attr("stroke", "none")
       .style("cursor", "pointer")
       .on("mouseenter", (event, d) => set({ hover: { id: d.id, kind: "county" } }))
@@ -169,9 +179,9 @@ export default function Scatter({ points, sviName, disease, rho, ariaLabel }) {
       .attr("y1", d => d.y)
       .attr("x2", d => d.labelX - 5)
       .attr("y2", d => d.y)
-      .attr("stroke", "#C61C30")
-      .attr("stroke-width", 0.7)
-      .attr("opacity", 0.5)
+      .attr("stroke", MARK)
+      .attr("stroke-width", 0.8)
+      .attr("opacity", 0.6)
       .style("pointer-events", "none");
 
     scatterChart.selectAll("text.nyc-label")
@@ -184,7 +194,7 @@ export default function Scatter({ points, sviName, disease, rho, ariaLabel }) {
       .attr("dominant-baseline", "middle")
       .attr("font-size", 11)
       .attr("font-weight", 600)
-      .attr("fill", "#A61B32")
+      .attr("fill", MARK)
       .style("pointer-events", "none")
       .text(d => d.abbr);
 
@@ -200,7 +210,7 @@ export default function Scatter({ points, sviName, disease, rho, ariaLabel }) {
       .attr("cy", d => yAxis(d.y))
       .attr("r", 4)
       .attr("fill", "none")
-      .attr("stroke", "#007D83")
+      .attr("stroke", BLUES[3])
       .attr("stroke-width", 1.8);
 
     highlighted.selectAll("path")
@@ -209,7 +219,7 @@ export default function Scatter({ points, sviName, disease, rho, ariaLabel }) {
       .attr("d", d3.symbol().type(d3.symbolDiamond).size(110)())
       .attr("transform", d => `translate(${xAxis(d.x)},${yAxis(d.y)})`)
       .attr("fill", "none")
-      .attr("stroke", "#007D83")
+      .attr("stroke", BLUES[3])
       .attr("stroke-width", 1.8);
 
     scatterChart.append("g")
@@ -221,14 +231,15 @@ export default function Scatter({ points, sviName, disease, rho, ariaLabel }) {
       .attr("d", d => d3.symbol().type(d.nyc ? d3.symbolDiamond : d3.symbolCircle).size(150)())
       .attr("transform", d => `translate(${xAxis(d.x)},${yAxis(d.y)})`)
       .attr("fill", "none")
-      .attr("stroke", "#0F2742")
+      .attr("stroke", HILITE)
       .attr("stroke-width", 2.4);
 
     scatterChart.append("circle")
       .attr("cx", 16)
       .attr("cy", -22)
       .attr("r", 5)
-      .attr("fill", "#6B7280");
+      .attr("fill", BAR)
+      .attr("opacity", 0.7);
 
     scatterChart.append("text")
       .attr("x", 29)
@@ -239,8 +250,8 @@ export default function Scatter({ points, sviName, disease, rho, ariaLabel }) {
     scatterChart.append("path")
       .attr("d", d3.symbol().type(d3.symbolDiamond).size(65)())
       .attr("transform", "translate(200,-22)")
-      .attr("fill", "#C61C30")
-      .attr("opacity", 0.65)
+      .attr("fill", MARK)
+      .attr("opacity", 0.95)
       .attr("stroke", "none");
 
     scatterChart.append("text")

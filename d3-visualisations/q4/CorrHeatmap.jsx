@@ -1,5 +1,10 @@
 import { useEffect, useRef } from "react";
 import * as d3 from "d3";
+import { DIVERGING, HILITE, SEAM } from "../../app/src/lib/constants.js";
+
+// Text colour per cell: whichever of white or black has the higher contrast against the fill.
+const lum = (css) => { const { r, g, b } = d3.rgb(css); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+const textOn = (css) => { const L = lum(css); return (1.05 / (L + 0.05)) >= ((L + 0.05) / 0.05) ? "#ffffff" : "#000000"; };
 
 export default function CorrHeatmap({ rows, cols, valueOf, selected, onPick }) {
   const ref = useRef(null);
@@ -31,8 +36,8 @@ export default function CorrHeatmap({ rows, cols, valueOf, selected, onPick }) {
       .padding(0.09);
 
     const heatColor = d3.scaleLinear()
-      .domain([-1, 0, 1])
-      .range(["#2166AC", "#F7F7F7", "#B2182B"])
+      .domain([-1, -0.5, 0, 0.5, 1])
+      .range(DIVERGING)
       .clamp(true);
 
     const heatSvg = d3.select(ref.current)
@@ -107,8 +112,8 @@ export default function CorrHeatmap({ rows, cols, valueOf, selected, onPick }) {
       .attr("fill", d => heatColor(d.rho))
       .attr("stroke", d =>
         selected.theme === d.theme && selected.cond === d.disease
-          ? "#0F2742"
-          : "#D1D5DB"
+          ? HILITE
+          : SEAM
       )
       .attr("stroke-width", d =>
         selected.theme === d.theme && selected.cond === d.disease
@@ -122,9 +127,7 @@ export default function CorrHeatmap({ rows, cols, valueOf, selected, onPick }) {
       .attr("text-anchor", "middle")
       .attr("font-size", 16)
       .attr("font-weight", 700)
-      .attr("fill", d =>
-        Math.abs(d.rho) > 0.64 ? "white" : "#111827"
-      )
+      .attr("fill", d => textOn(heatColor(d.rho)))
       .text(d => d.rho.toFixed(4));
 
     matrixCells.append("title")

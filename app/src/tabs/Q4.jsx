@@ -1,7 +1,7 @@
 // Q4: which SVI themes show the strongest association with each condition.
 // Heatmap of Spearman rho (from the repo's q4_correlations.csv). Clicking a cell redraws the scatter.
 import { useCallback, useMemo } from "react";
-import { COND_LABEL, NYC_FIPS } from "../lib/constants.js";
+import { QBY, COND_LABEL, NYC_FIPS } from "../lib/constants.js";
 import { spearman } from "../lib/stats.js";
 import { THEMES, SVI_NAMES, Q3Q4_CONDITIONS } from "../lib/q3q4.js";
 import { useAppState } from "../state/AppState.jsx";
@@ -44,9 +44,9 @@ export default function Q4() {
   return (
     <Question
       title="Q4. Which SVI themes associate most with each condition"
-      question="Which SVI themes are most strongly associated with each chronic condition across counties?"
+      question={QBY.q4.question}
       answer={`Theme 1 (socioeconomic) has the strongest association with diabetes (rho 0.7859). Theme 3 (racial and ethnic minority status) is about zero for COPD (rho -0.0164).`}
-      read="Rows are the four SVI themes, columns the five conditions, and each cell prints the Spearman rho across counties. The colour scale runs from -1 (blue) through near-white at 0 to +1 (red) and is fixed, so cells are comparable. Click a cell to draw that theme against that condition in the scatter below."
+      read="Rows are the four SVI themes, columns the five conditions, and each cell prints the Spearman rho across counties. The colour scale runs from -1 (blue) through dark neutral at 0 to +1 (orange) and is fixed, so cells are comparable. Click a cell to draw that theme against that condition in the scatter below."
       shows={[
         "Theme 1 (socioeconomic) is the strongest across conditions: diabetes 0.79, CHD 0.71, high blood pressure 0.66, COPD 0.62, obesity 0.38.",
         "Theme 3 (racial and ethnic minority status) is strong for diabetes (0.51) but near zero for obesity (0.07) and COPD (-0.02).",

@@ -1,6 +1,7 @@
 // Loads every data file once. The NYC tract outlines load on first use (useNycGeo).
 import { createContext, useContext, useEffect, useState } from "react";
 import * as d3 from "d3";
+import { warmCountyPaths } from "../../../d3-visualisations/q1/countyPaths.js";
 import { parseCountyCsv, parseTractCsv } from "../lib/data.js";
 
 const Ctx = createContext(null);
@@ -50,6 +51,8 @@ export function DataProvider({ children }) {
           usTractById: new Map(usTracts.map((t) => [t.id, t])),
           q4: d3.csvParse(q4Csv, (r) => ({ theme: r.theme, disease: r.disease, rho: +r.correlation })),
         });
+        // Project the county outlines in idle slices (Q1 720x440 and 360x220, Q6 620x380) so those pages open fast.
+        warmCountyPaths(countyGeo, [[720, 440], [360, 220], [620, 380]]);
       })
       .catch((e) => setError(String(e)));
   }, []);

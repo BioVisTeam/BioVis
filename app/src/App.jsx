@@ -1,8 +1,11 @@
 // Shell: header with the nav, and the active page. Each page is one file in src/tabs/.
 import { useEffect, useRef, useState } from "react";
-import { QUESTION_TABS } from "./lib/constants.js";
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
+import { PAGE_ORDER, QUESTION_TABS } from "./lib/constants.js";
 import { useAppState } from "./state/AppState.jsx";
-import Landscape from "./components/Landscape.jsx";
+import TopoBackground from "@/components/ui/topo-background";
+import Home from "./tabs/Home.jsx";
+import NextPage from "./components/NextPage.jsx";
 import Overview from "./tabs/Overview.jsx";
 import Q1 from "./tabs/Q1.jsx";
 import Q2 from "./tabs/Q2.jsx";
@@ -14,9 +17,10 @@ import Methods from "./tabs/Methods.jsx";
 import AiUse from "./tabs/AiUse.jsx";
 
 const PAGES = {
-  overview: Overview, q1: Q1, q2: Q2, q3: Q3, q4: Q4, q5: Q5, q6: Q6, methods: Methods, ai: AiUse,
+  home: Home, overview: Overview, q1: Q1, q2: Q2, q3: Q3, q4: Q4, q5: Q5, q6: Q6, methods: Methods, ai: AiUse,
 };
 const NAV = [
+  { id: "home", label: "Home" },
   { id: "overview", label: "Overview" },
   { id: "questions", label: "Questions" },
   { id: "methods", label: "Data & Methods" },
@@ -60,18 +64,57 @@ function QuestionsMenu({ label, current, tab, go }) {
   );
 }
 
+// Order of pages with a "Next" block at the bottom: home .. q6 (methods and AI use end the tour).
+const NEXT = Object.fromEntries(PAGE_ORDER.slice(0, -2).map((id, i) => [id, PAGE_ORDER[i + 1]]));
+
+function Stepper({ tab, go }) {
+  return (
+    <LayoutGroup id="stepper">
+      <nav className="stepper" aria-label="Questions">
+        {QUESTION_TABS.map((q) => (
+          <button key={q.id} className="step" aria-current={tab === q.id ? "page" : undefined} onClick={() => go(q.id)}>
+            {tab === q.id && <motion.span layoutId="step-pill" className="step-pill" transition={{ type: "spring", stiffness: 420, damping: 38 }} />}
+            <span className="step-q">{q.short}</span>
+            <span className="step-label">{q.label}</span>
+          </button>
+        ))}
+      </nav>
+    </LayoutGroup>
+  );
+}
+
+function ScrollBar() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 220, damping: 34, restDelta: 0.001 });
+  return <motion.div className="scroll-bar" style={{ scaleX }} aria-hidden="true" />;
+}
+
+const pageVariants = {
+  enter: ({ dir, reduce }) => (reduce ? { opacity: 0 } : { opacity: 0, y: 18 * dir }),
+  show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } },
+  exit: ({ dir, reduce }) => (reduce ? { opacity: 0, transition: { duration: 0.22 } } : { opacity: 0, y: -12 * dir, transition: { duration: 0.22, ease: "easeIn" } }),
+};
+
 export default function App() {
   const { state, set } = useAppState();
-  const Page = PAGES[state.tab] || Overview;
+  const Page = PAGES[state.tab] || Home;
   const go = (id) => set({ tab: id, hover: null });
-  const inQuestions = state.tab.startsWith("q");
+  const inQuestions = /^q\d$/.test(state.tab);
+  const reduce = !!useReducedMotion();
+  // Direction: moving forward in the page order slides up, backward slides down.
+  const idx = PAGE_ORDER.indexOf(state.tab);
+  const prevIdx = useRef(idx);
+  const dirRef = useRef(1);
+  if (prevIdx.current !== idx) { dirRef.current = idx > prevIdx.current ? 1 : -1; prevIdx.current = idx; }
+  const custom = { dir: dirRef.current, reduce };
+  const next = NEXT[state.tab];
   return (
     <div className="app">
-      <div className="bg-scape"><Landscape id="bg" /></div>
+      <TopoBackground className="bg-scape" pauseOnScroll={inQuestions} />
       <a className="skip-link" href="#main">Skip to content</a>
       <header className="site-header">
         <div className="wrap nav-row">
-          <button className="brand" onClick={() => go("overview")} aria-label="BioVis, go to Overview">
+          <button className="brand" onClick={() => go("home")} aria-label="BioVis, go to Home">
             BioVis
           </button>
           <nav className="nav" aria-label="Main">
@@ -88,10 +131,16 @@ export default function App() {
           </nav>
         </div>
       </header>
-      <main id="main" className="page">
-        <div className="wrap">
-          <Page />
-        </div>
+      {inQuestions && <ScrollBar />}
+      <main id="main" className={state.tab === "home" ? "page page-home" : "page"}>
+        {inQuestions && <div className="wrap"><Stepper tab={state.tab} go={go} /></div>}
+        <AnimatePresence mode="wait" custom={custom} initial={false}
+          onExitComplete={() => window.scrollTo({ top: 0, left: 0, behavior: "instant" })}>
+          <motion.div key={state.tab} custom={custom} variants={pageVariants} initial="enter" animate="show" exit="exit">
+            {state.tab === "home" ? <Page go={go} /> : <div className="wrap"><Page /></div>}
+            {next && <NextPage next={next} go={go} />}
+          </motion.div>
+        </AnimatePresence>
       </main>
       <footer className="site-footer">
         <div className="wrap">

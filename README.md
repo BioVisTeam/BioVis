@@ -1,7 +1,29 @@
 # BioVis · Chronic disease and social vulnerability
 
 CDC PLACES (2025 release), CDC/ATSDR SVI (2022) and Census boundaries. Course project for Information Visualization (Team 15: Pratyush Chatterjee, Nouf Aljomiha, Xinyu Liu; professor Claudio Silva).
-All questions ask about association, not cause. National views use counties; tract views are only for NYC.
+All questions ask about association, not cause. National views use counties, except that Q6 screens all US tracts and summarises them by county on its US map; individual tracts are mapped for NYC in Q2 and Q6, and for the whole US on the Overview map.
+
+## Milestone 4 — final dashboard and written report
+
+**Live site:** [biovisteam.github.io/BioVis](https://biovisteam.github.io/BioVis/)
+
+**Written report:** [docs/milestones/m4/REPORT.md](docs/milestones/m4/REPORT.md) (introduction, each question with its visualization and answer, what changed since Milestone 3, contributions and AI use).
+
+**Run locally** (Node.js 18 or newer, 20 LTS recommended, https://nodejs.org):
+
+```
+cd app
+npm install
+npm run dev        # opens http://localhost:5173
+npm test
+npm run build
+```
+
+Start on Home, then scroll or use the menu: Overview (county map explorer), Q1 to Q6, Data & Methods, AI use. Every chart is D3 v7, in [`d3-visualisations/`](d3-visualisations/). Third-party interface components are listed in [`app/THIRD_PARTY.md`](app/THIRD_PARTY.md).
+
+**Scope:** the five conditions are used in every question; Q5 also includes asthma. Q6 selects across US tracts; its map summarises them by county and draws NYC tracts individually. The Overview map draws tract outlines nationally when zoomed in. Locally those national outlines need `scripts/build_tract_geo.py`; the live site builds them on deploy.
+
+**Earlier milestones are kept unchanged:** Milestone 3 on the `milestone-3` branch (code), the `m3-main` tag (`main` before Milestone 4) and [docs/milestones/m3/](docs/milestones/m3/) (write-up); Milestone 2 on the `milestone-2` branch and the `m2-submission` tag.
 
 ## Milestone 3 — interactive dashboard (React + D3)
 
@@ -33,6 +55,30 @@ The data the app needs is already in `app/public/data/`. To rebuild it, see [`sc
 **Where to look:** [Data & Methods](app/src/tabs/Methods.jsx) (sources, rules, PLACES–SVI overlap).
 
 **Milestone record:** Milestone 2 is kept unchanged on the `milestone-2` branch and the tag `m2-submission`. Its PDF and feedback are in [`docs/milestones/m2/`](docs/milestones/m2/).
+
+## AI Use Statement
+
+Xinyu Liu: I used OpenAI ChatGPT (GPT 6.2 Sol) and Codex (the latest version as of November 30, 2026) to assist with D3 implementation, interaction design, debugging, and language revision for Q3 and Q4 that focuses on the following tasks:
+
+- **Dynamic y-axis scaling (Q3):** ChatGPT helped modify the scatterplot's y-axis to automatically determine its lower and upper bounds, with additional padding.
+- **NYC county labels (Q3):** ChatGPT assisted in implementing labels for NYC's five counties (BX, BK, MN, QN, SI). The labels were placed outside the plotting area on the right and connected to their corresponding diamonds using horizontal lines. When labels were too close together, their horizontal positions were adjusted to reduce overlap while preserving their original vertical coordinates.
+- **Heatmap interaction (Q4):** ChatGPT helped implement a thicker selection outline when a heatmap cell was clicked and synchronize the selected SVI theme and disease with the Q3 scatterplot. The implementation referred to the Observable Forum discussion [*How to update an Observable Input programmatically in notebook 2.0?*](https://talk.observablehq.com/t/how-to-update-an-observable-input-programmatically-in-notebook-2-0/10841), particularly its approach to separating input controls from reactive values and triggering input events programmatically.
+- **Dashboard integration and writing:** Codex assisted in adapting the Observable D3 visualizations into the team's React dashboard. ChatGPT also helped review the grammar of Q3/Q4 write-up.
+
+Nouf:  Claude Opus 5.5 was used to transform TractScatter from an observablehq notebook to a React component.
+
+Pratyush:
+
+- Coding Assistance & Debugging: Claude Haiku 5.5 and Claude Sonnet 5.5 (via Claude Code) were used as collaborative coding partners to debug, troubleshoot, and refine the React components, state management, D3 chart modules, and calculation scripts.
+- Deployment & Operations: The GitHub Actions workflow, GitHub Pages settings, and build scripts were set up and handled entirely by AI.
+- Design Guidance: A third-party design guide (the "taste" frontend skill) was referenced for design tokens, typography, and spacing rules (used strictly as manual guidance; no scripts or assets were copied).
+
+**Division of Work (Human vs. AI)**
+
+- Application & D3 Code: I wrote the core code myself, utilizing AI to assist with debugging, refactoring, and refining implementation details.
+- Writing & Documentation: All page text, question introductions, "how to read it" sections, caveats, documentation (plan.md, handoff-biovis.md), and content were written entirely by me without AI drafting.
+- Deployment & Operations: Handled by AI (GitHub Actions, build setup, and deployment configurations).
+- Project Direction & Quality Assurance: All high-level decisions were my own, including choosing questions, units, and conditions; setting scope rules (five conditions, NYC-only tract analysis, 500-adult rule); verifying numbers against source tables; reviewing screenshots; running tests; and overseeing final design and product direction.
 
 ## Milestone 2 — Q1/Q2
 
