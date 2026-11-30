@@ -160,7 +160,7 @@ for Q3 and Q4, focusing on the following tasks:
 **Division of Work (Human vs. AI):**
 I wrote the core D3 code except for the adaptive horizontal label positioning for Q3 and made all the high-level decisions on my own, for example, the analytical approach, visualization design, and interaction requirements for both Q3 and Q4, while AI assisted with technical implementation for Q4, debugging, and language revision as described above. The visual restyling of Q3 and Q4 in Milestone 4 was completed by Pratyush Chatterjee.
 
-Nouf:  Claude Opus 5.5 was used to transform TractScatter from an observablehq notebook to a React component.
+Nouf: Claude Opus 5.5 assisted with converting TractScatter the D3 code to a React component and debugging its dashboard integration. All output was reviewed and edited by the author. 
 
 Pratyush: Bullet Coding Assistance & Debugging: Claude Haiku 5.5 and Claude Sonnet 5.5 (via Claude Code) were used as collaborative coding partners to debug, troubleshoot, and refine the React components, state management, D3 chart modules, and calculation scripts.
 
