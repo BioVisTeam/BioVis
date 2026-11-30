@@ -62,11 +62,22 @@ export const BOROUGHS = ["Bronx", "Brooklyn", "Manhattan", "Queens", "Staten Isl
 // left out of statistics and the Q6 selection (plan.md section 0).
 export const SMALL_TRACT_ADULTS = 500;
 
+// The six questions, defined once: nav menu, stepper, home cards, next-page tiles and each Qn page use this.
+// `question`, `unit` and `geo` are the same words the Overview units table used before it moved to Home.
 export const QUESTION_TABS = [
-  { id: "q1", short: "Q1", label: "Counties" },
-  { id: "q2", short: "Q2", label: "NYC tracts" },
-  { id: "q3", short: "Q3", label: "Prevalence and SVI" },
-  { id: "q4", short: "Q4", label: "SVI themes" },
-  { id: "q5", short: "Q5", label: "Rate and affected adults" },
-  { id: "q6", short: "Q6", label: "Places for closer review" },
+  { id: "q1", short: "Q1", label: "Counties", question: "How does prevalence of five chronic conditions vary across US counties?", unit: "County, age-adjusted", geo: "Whole US" },
+  { id: "q2", short: "Q2", label: "NYC tracts", question: "Within NYC, how much do census tracts differ from the county value?", unit: "Census tract, crude", geo: "NYC's 5 counties" },
+  { id: "q3", short: "Q3", label: "Prevalence and SVI", question: "How is prevalence associated with social vulnerability (SVI), and where does NYC sit?", unit: "County", geo: "US, NYC highlighted" },
+  { id: "q4", short: "Q4", label: "SVI themes", question: "Which SVI themes are most strongly associated with each chronic condition across counties?", unit: "County", geo: "US" },
+  { id: "q5", short: "Q5", label: "Rate and affected adults", question: "Do the tracts with the highest prevalence also have the most affected adults?", unit: "Tract, crude (adults estimated)", geo: "NYC" },
+  { id: "q6", short: "Q6", label: "Places for closer review", question: "How does the set of places for closer review change with the criterion and the threshold?", unit: "County (tracts summarised)", geo: "US; NYC tracts drawn" },
 ];
+export const QBY = Object.fromEntries(QUESTION_TABS.map((q) => [q.id, q]));
+
+// Page order for the "next page" scroll tiles, the stepper and transition direction.
+export const PAGE_ORDER = ["home", "overview", ...QUESTION_TABS.map((q) => q.id), "methods", "ai"];
+export const PAGE_META = {
+  overview: { title: "Overview map", question: "Where do chronic disease and social vulnerability meet on the map?", preview: "overview" },
+  ...Object.fromEntries(QUESTION_TABS.map((q) => [q.id, { title: `${q.short}. ${q.label}`, question: q.question, preview: q.id }])),
+  methods: { title: "Data and methods", question: "Which data are used, and how are they prepared?", preview: "q5" },
+};

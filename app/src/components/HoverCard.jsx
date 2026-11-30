@@ -5,7 +5,7 @@ import { ci, fmt1, fmt2, fmtInt } from "../lib/format.js";
 import { useAppState } from "../state/AppState.jsx";
 import { useData } from "../data/DataProvider.jsx";
 
-export default function HoverCard({ kinds = ["county", "tract"], nycOnly = false }) {
+export default function HoverCard({ kinds = ["county", "tract"], nycOnly = false, cond, label, getValue }) {
   const { state } = useAppState();
   const data = useData();
   const p = state.pinned;
@@ -47,17 +47,18 @@ export default function HoverCard({ kinds = ["county", "tract"], nycOnly = false
 
   const t = data.nycTractById.get(target.id) || data.usTractById.get(target.id);
   if (!t) return null;
-  const v = t[state.cond];
-  const county = t[`${state.cond}_county`];
+  const c = cond ?? state.cond;
+  const v = getValue ? getValue(t) : t[c];
+  const county = t[`${c}_county`];
   return (
     <div className="card">
         {pinnedNote}
       <div className="card-title">Tract {t.id}{t.borough ? `, ${t.borough}` : ""}</div>
       <div className="card-row">
-        <span>{COND_LABEL[state.cond]} (crude)</span>
+        <span>{label ?? COND_LABEL[c]} (crude)</span>
         <span>{v == null ? "no estimate" : `${fmt1(v)}%`}</span>
       </div>
-      {v != null && <div className="card-row small"><span>95% CI</span><span>{ci(t[`${state.cond}_lo`], t[`${state.cond}_hi`])}</span></div>}
+      {v != null && t[`${c}_lo`] != null && <div className="card-row small"><span>95% CI</span><span>{ci(t[`${c}_lo`], t[`${c}_hi`])}</span></div>}
       <div className="card-row"><span>Adults 18+</span><span>{fmtInt(t.pop18plus)}</span></div>
       {t.pop18plus < SMALL_TRACT_ADULTS && <div className="card-row warn"><span>Under 500 adults</span><span>excluded from statistics</span></div>}
       {v != null && county != null && (

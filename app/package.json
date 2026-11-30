@@ -10,12 +10,19 @@
     "test": "node --test"
   },
   "dependencies": {
+    "@react-three/fiber": "^8.18.0",
+    "clsx": "^2.1.1",
     "d3": "^7.9.0",
+    "framer-motion": "^14.14.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "tailwind-merge": "^3.7.1",
+    "three": "^0.187.0"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.3.5",
     "vite": "^5.4.11"
   }
 }

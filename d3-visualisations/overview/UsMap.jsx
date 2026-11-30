@@ -14,6 +14,7 @@ import { FILL_MISSING, FILL_DOTS, FILL_SMALL, ensureDefs } from "../shared/patte
 import { useAppState } from "../../app/src/state/AppState.jsx";
 import { useData, useNycGeo, loadStateTracts } from "../../app/src/data/DataProvider.jsx";
 import { addOutlines } from "../shared/outline.js";
+import { makePatterns } from "../shared/canvasPatterns.js";
 import ViewToggle from "../../app/src/components/ViewToggle.jsx";
 
 const W = 960, H = 600, S = 2;       // viewBox size and canvas pixels per viewBox unit
@@ -21,23 +22,6 @@ const TRACT_ZOOM = 8;
 const CELL = 4;                       // grid cell (projected units) for tract hit-testing
 const GX = Math.ceil(W / CELL) + 1;
 
-// One canvas pattern per SVG pattern id, drawn at S pixels per unit.
-function makePatterns(ctx) {
-  const tile = (draw) => {
-    const c = document.createElement("canvas"); c.width = c.height = 6 * S;
-    const x = c.getContext("2d"); x.scale(S, S); draw(x);
-    return ctx.createPattern(c, "repeat");
-  };
-  const hatch = (bg, line, w) => tile((x) => {
-    x.fillStyle = bg; x.fillRect(0, 0, 6, 6); x.strokeStyle = line; x.lineWidth = w;
-    x.beginPath(); for (const d of [-6, 0, 6]) { x.moveTo(d, 6); x.lineTo(d + 6, 0); } x.stroke();
-  });
-  return {
-    [FILL_MISSING]: hatch(MISSING, MISSING_LINE, 2),
-    [FILL_SMALL]: hatch(SURFACE, "#c9e6e6", 1.6),
-    [FILL_DOTS]: tile((x) => { x.fillStyle = SURFACE; x.fillRect(0, 0, 6, 6); x.fillStyle = MISSING_LINE; x.beginPath(); x.arc(3, 3, 1.2, 0, 7); x.fill(); }),
-  };
-}
 const FLAT = { [FILL_MISSING]: MISSING, [FILL_SMALL]: "#c9e6e6", [FILL_DOTS]: SURFACE }; // sub-pixel tracts
 
 // GeoJSON features -> { id, p: Path2D, x0, y0, x1, y1 } in projected units. The GeoJSON is then dropped.
@@ -181,7 +165,7 @@ export default function UsMap({ countyScale, usTractScale }) {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, c.width, c.height);
     const { items, tractStyle, on } = live.current; if (!on || !items.length) return;
     const tr = tRef.current, k = tr.k;
-    if (!patRef.current) patRef.current = makePatterns(ctx);
+    if (!patRef.current) patRef.current = makePatterns(ctx, S);
     const pm = new DOMMatrix().scale(1 / k); // keep hatch and dots the same size on screen
     for (const p of Object.values(patRef.current)) p.setTransform(pm);
     ctx.setTransform(S * k, 0, 0, S * k, S * tr.x, S * tr.y);
@@ -256,7 +240,7 @@ export default function UsMap({ countyScale, usTractScale }) {
     ensureDefs(svg);
     const zoom = d3.zoom().scaleExtent([1, 40])
       .on("start", () => { moving.current = true; })
-      .on("zoom", (e) => { gRef.current.setAttribute("transform", e.transform); tRef.current = e.transform; schedule(true); })
+      .on("zoom", (e) => { gRef.current?.setAttribute("transform", e.transform); tRef.current = e.transform; schedule(true); })
       .on("end", (e) => { moving.current = false; schedule(true); setT((o) => (o.k === e.transform.k && o.x === e.transform.x && o.y === e.transform.y ? o : e.transform)); })
     zoomRef.current = zoom;
     svg.call(zoom);
@@ -282,7 +266,7 @@ export default function UsMap({ countyScale, usTractScale }) {
     el.addEventListener("pointerleave", leave);
     el.addEventListener("click", click, true);
     return () => {
-      svg.on(".zoom", null);
+      svg.interrupt(); svg.on(".zoom", null);
       cancelAnimationFrame(ptrRaf.current); ptrRaf.current = 0;
       el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave); el.removeEventListener("click", click, true);
     };

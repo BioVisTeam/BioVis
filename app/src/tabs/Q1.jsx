@@ -1,12 +1,14 @@
 // Q1: prevalence across US counties (age-adjusted). One large choropleth, five small multiples,
 // a brushable histogram. Hover outlines the same county on every map.
 import { useCallback, useMemo } from "react";
-import { CONDITIONS, COND_LABEL } from "../lib/constants.js";
+import { QBY, CONDITIONS, COND_LABEL } from "../lib/constants.js";
 import { FILL_MISSING } from "../../../d3-visualisations/shared/patterns.js";
 import { makeScale } from "../lib/scales.js";
+import CondPicker from "../components/CondPicker.jsx";
 import { useAppState } from "../state/AppState.jsx";
 import { useData } from "../data/DataProvider.jsx";
 import CountyChoro from "../../../d3-visualisations/q1/CountyChoro.jsx";
+import CountyMini from "../../../d3-visualisations/q1/CountyMini.jsx";
 import Histogram from "../../../d3-visualisations/shared/Histogram.jsx";
 import Legend from "../components/Legend.jsx";
 import HoverCard from "../components/HoverCard.jsx";
@@ -49,7 +51,7 @@ export default function Q1() {
   return (
     <Question
       title="Q1. Prevalence across US counties"
-      question="How does prevalence of five chronic conditions vary across US counties?"
+      question={QBY.q1.question}
       answer="It varies widely. For diabetes, the middle 80% of counties range from 8.7% to 14.2% (median 10.7%), and Oglala Lakota County, SD, has the highest value of the counties that have estimates for diabetes (23.8%)."
       read="Each map colours counties by five equal-count classes (quintiles) of one condition. Colours compare a county's rank within that condition, not equal prevalence across conditions. Printed class breaks sit under the legend. Hatched gray means no estimate (Kentucky, Pennsylvania and Loving County, TX); missing is never zero. Brush the histogram to keep only counties in a range; counties outside it fade on all five maps."
       shows={[
@@ -64,13 +66,7 @@ export default function Q1() {
         "PLACES 2025 and SVI 2022 (ACS 2018-2022) cover different periods.",
       ]}
     >
-      <div className="cond-picker">
-        {CONDITIONS.map((c) => (
-          <button key={c.key} className={c.key === cond ? "pill active" : "pill"} onClick={() => set({ cond: c.key })}>
-            {c.label}
-          </button>
-        ))}
-      </div>
+      <CondPicker />
       <div className="q1-main">
         <div>
           <h2>{COND_LABEL[cond]}, age-adjusted, by county</h2>
@@ -89,7 +85,7 @@ export default function Q1() {
         {CONDITIONS.map((c) => (
           <figure key={c.key}>
             <figcaption>{c.label}</figcaption>
-            <CountyChoro geo={data.countyGeo} styleFor={smallStyles[c.key]} width={360} height={220} linked={false}
+            <CountyMini geo={data.countyGeo} styleFor={smallStyles[c.key]} width={360} height={220}
               ariaLabel={`${c.label} by county`} />
             <div className="breaks">
               {scales[c.key].breaks.map((b, i) => <span key={i}>{b.toFixed(1)}</span>)}

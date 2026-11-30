@@ -1,18 +1,30 @@
-// Placeholder until the AI-usage document is written separately.
 export default function AiUse() {
   return (
     <article className="prose">
       <h1>AI use</h1>
-      <p>[to be completed]</p>
-      <p>
-        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore
-        magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
-        consequat.
-      </p>
-      <p>
-        Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
-        Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
-      </p>
+      <h2>Xinyu Liu</h2>
+      <p>I used OpenAI ChatGPT (GPT 6.2 Sol) and Codex (the latest version as of November 30, 2026) to assist with D3 implementation, interaction design, debugging, and language revision for Q3 and Q4 that focuses on the following tasks:</p>
+      <ul>
+        <li><strong>Dynamic y-axis scaling (Q3):</strong> ChatGPT helped modify the scatterplot's y-axis to automatically determine its lower and upper bounds, with additional padding.</li>
+        <li><strong>NYC county labels (Q3):</strong> ChatGPT assisted in implementing labels for NYC's five counties (BX, BK, MN, QN, SI). The labels were placed outside the plotting area on the right and connected to their corresponding diamonds using horizontal lines. When labels were too close together, their horizontal positions were adjusted to reduce overlap while preserving their original vertical coordinates.</li>
+        <li><strong>Heatmap interaction (Q4):</strong> ChatGPT helped implement a thicker selection outline when a heatmap cell was clicked and synchronize the selected SVI theme and disease with the Q3 scatterplot. The implementation referred to the Observable Forum discussion <a href="https://talk.observablehq.com/t/how-to-update-an-observable-input-programmatically-in-notebook-2-0/10841"><em>How to update an Observable Input programmatically in notebook 2.0?</em></a>, particularly its approach to separating input controls from reactive values and triggering input events programmatically.</li>
+        <li><strong>Dashboard integration and writing:</strong> Codex assisted in adapting the Observable D3 visualizations into the team's React dashboard. ChatGPT also helped review the grammar of Q3/Q4 write-up.</li>
+      </ul>
+      <h2>Nouf</h2>
+      <p>Claude Opus 5.5 was used to transform TractScatter from an observablehq notebook to a React component.</p>
+      <h2>Pratyush</h2>
+      <ul>
+        <li>Coding Assistance & Debugging: Claude Haiku 5.5 and Claude Sonnet 5.5 (via Claude Code) were used as collaborative coding partners to debug, troubleshoot, and refine the React components, state management, D3 chart modules, and calculation scripts.</li>
+        <li>Deployment & Operations: The GitHub Actions workflow, GitHub Pages settings, and build scripts were set up and handled entirely by AI.</li>
+        <li>Design Guidance: A third-party design guide (the "taste" frontend skill) was referenced for design tokens, typography, and spacing rules (used strictly as manual guidance; no scripts or assets were copied).</li>
+      </ul>
+      <h3>Division of Work (Human vs. AI)</h3>
+      <ul>
+        <li>Application & D3 Code: I wrote the core code myself, utilizing AI to assist with debugging, refactoring, and refining implementation details.</li>
+        <li>Writing & Documentation: All page text, question introductions, "how to read it" sections, caveats, documentation (plan.md, handoff-biovis.md), and content were written entirely by me without AI drafting.</li>
+        <li>Deployment & Operations: Handled by AI (GitHub Actions, build setup, and deployment configurations).</li>
+        <li>Project Direction & Quality Assurance: All high-level decisions were my own, including choosing questions, units, and conditions; setting scope rules (five conditions, NYC-only tract analysis, 500-adult rule); verifying numbers against source tables; reviewing screenshots; running tests; and overseeing final design and product direction.</li>
+      </ul>
     </article>
   );
 }

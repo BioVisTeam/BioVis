@@ -4,7 +4,6 @@ import { CONDITIONS, SVI_MEASURES, MEASURE_LABEL, SMALL_TRACT_ADULTS } from "../
 import { makeScale } from "../lib/scales.js";
 import { useAppState } from "../state/AppState.jsx";
 import { useData } from "../data/DataProvider.jsx";
-import Landscape from "../components/Landscape.jsx";
 import UsMap from "../../../d3-visualisations/overview/UsMap.jsx";
 import Histogram from "../../../d3-visualisations/shared/Histogram.jsx";
 import Legend from "../components/Legend.jsx";
@@ -33,55 +32,14 @@ export default function Overview() {
   );
   const brushRange = brush && brush.key === measure ? brush.range : null;
   const onBrush = (range) => set({ brush: range ? { key: measure, range } : null });
-  const countiesWithEstimates = useMemo(
-    () => data.counties.filter((c) => CONDITIONS.some((k) => c[k.key] != null)).length,
-    [data.counties],
-  );
   const states = useMemo(() => [...new Set(data.counties.map((c) => c.state))].sort(), [data.counties]);
 
   return (
     <div className="overview">
-      <section className="hero">
-        <div className="hero-scape"><Landscape id="hero" /></div>
-        <div className="hero-copy">
-          <h1>Chronic disease and social vulnerability</h1>
-          <p className="lead">Explore where chronic disease and social vulnerability meet, from every US county down to census tracts.</p>
-          <div className="hero-row">
-            <button className="btn-primary" onClick={() => document.getElementById("map")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
-              Explore the map
-            </button>
-            <span className="chip"><strong>{countiesWithEstimates.toLocaleString("en-US")}</strong> counties with estimates</span>
-            <span className="chip"><strong>{data.nycTracts.length.toLocaleString("en-US")}</strong> NYC tracts</span>
-          </div>
-        </div>
-      </section>
-
-      <section className="intro">
-        <p>
-          Three questions are answered here: how prevalence differs across US counties (age-adjusted, PLACES 2025),
-          how overall social vulnerability (SVI 2022) and its four themes differ across counties, and how NYC tracts
-          (crude values) spread inside the boroughs. Each map colours places by five equal-count classes (quintiles) of
-          one measure, so colours compare a place's rank within that measure. These are associations, not causes.
-        </p>
-        <table className="units">
-          <thead><tr><th>Question</th><th>Unit</th><th>Geography</th></tr></thead>
-          <tbody>
-            <tr><td>Q1 Prevalence across counties</td><td>County, age-adjusted</td><td>Whole US</td></tr>
-            <tr><td>Q2 Tract spread inside NYC</td><td>Census tract, crude</td><td>NYC's 5 counties</td></tr>
-            <tr><td>Q3 Prevalence vs overall SVI</td><td>County</td><td>US, NYC highlighted</td></tr>
-            <tr><td>Q4 SVI themes vs prevalence</td><td>County</td><td>US</td></tr>
-            <tr><td>Q5 Rate vs affected adults</td><td>Tract, crude (adults estimated)</td><td>NYC</td></tr>
-            <tr><td>Q6 Places for closer review</td><td>County (tracts summarised)</td><td>US; NYC tracts drawn</td></tr>
-          </tbody>
-        </table>
-        <p className="how">
-          <strong>How to use the map.</strong> Pick a measure to colour by. Brush the histogram to keep only the places in
-          a range. Filter by overall SVI to dim places outside a range. Scroll or drag to zoom. Tract outlines load
-          automatically when you zoom in (scale 8 or more); Tract level lets you choose: Auto, County only, or Tract
-          at any zoom. Hover a place for its values; click a county or tract to pin it, and click it again to unpin.
-          Clicking an NYC county opens Q2.
-        </p>
-      </section>
+      <header className="page-head">
+        <h1>Overview map</h1>
+        <p className="lead">Colour every US county by one measure, then filter, brush and zoom to find places.</p>
+      </header>
 
       <div className="filter-bar">
         <label>Colour by
@@ -131,7 +89,17 @@ export default function Overview() {
         </aside>
       </div>
 
-      <p className="note">Tract outlines load automatically when you zoom in, for every state. Choose County to turn them off. Tract values are crude (not age-adjusted), so compare them with care and not with the county values.</p>
+      <details className="fold" open>
+        <summary>How to use the map</summary>
+        <p>
+          Pick a measure to colour by. Brush the histogram to keep only the places in
+          a range. Filter by overall SVI to dim places outside a range. Scroll or drag to zoom. Tract outlines load
+          automatically when you zoom in (scale 8 or more); Tract level lets you choose: Auto, County only, or Tract
+          at any zoom. Hover a place for its values; click a county or tract to pin it, and click it again to unpin.
+          Clicking an NYC county opens Q2.
+        </p>
+        <p className="note">Tract outlines load automatically when you zoom in, for every state. Choose County to turn them off. Tract values are crude (not age-adjusted), so compare them with care and not with the county values.</p>
+      </details>
     </div>
   );
 }

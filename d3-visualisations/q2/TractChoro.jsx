@@ -22,10 +22,10 @@ export default function TractChoro({ geo, styleFor, focusIds = null, width = 520
   useEffect(() => {
     const svg = d3.select(ref.current);
     ensureDefs(svg);
-    const zoom = d3.zoom().scaleExtent([1, 30]).on("zoom", (e) => gRef.current.setAttribute("transform", e.transform));
+    const zoom = d3.zoom().scaleExtent([1, 30]).on("zoom", (e) => gRef.current?.setAttribute("transform", e.transform));
     zoomRef.current = zoom;
     svg.call(zoom);
-    return () => svg.on(".zoom", null);
+    return () => { svg.interrupt(); svg.on(".zoom", null); }; // a pending zoom transition must not fire after unmount
   }, []);
 
   useEffect(() => {
