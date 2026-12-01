@@ -58,12 +58,21 @@ The data the app needs is already in `app/public/data/`. To rebuild it, see [`sc
 
 ## AI Use Statement
 
-Xinyu Liu: I used OpenAI ChatGPT (GPT 6.2 Sol) and Codex (the latest version as of November 30, 2026) to assist with D3 implementation, interaction design, debugging, and language revision for Q3 and Q4 that focuses on the following tasks:
+Xinyu Liu: I used OpenAI ChatGPT (GPT-6.2 Sol) and Codex
+(GPT-6.2 Sol) to assist with D3 implementation,
+interaction design, debugging, and language revision
+for Q3 and Q4, focusing on the following tasks:
 
-- **Dynamic y-axis scaling (Q3):** ChatGPT helped modify the scatterplot's y-axis to automatically determine its lower and upper bounds, with additional padding.
-- **NYC county labels (Q3):** ChatGPT assisted in implementing labels for NYC's five counties (BX, BK, MN, QN, SI). The labels were placed outside the plotting area on the right and connected to their corresponding diamonds using horizontal lines. When labels were too close together, their horizontal positions were adjusted to reduce overlap while preserving their original vertical coordinates.
-- **Heatmap interaction (Q4):** ChatGPT helped implement a thicker selection outline when a heatmap cell was clicked and synchronize the selected SVI theme and disease with the Q3 scatterplot. The implementation referred to the Observable Forum discussion [*How to update an Observable Input programmatically in notebook 2.0?*](https://talk.observablehq.com/t/how-to-update-an-observable-input-programmatically-in-notebook-2-0/10841), particularly its approach to separating input controls from reactive values and triggering input events programmatically.
-- **Dashboard integration and writing:** Codex assisted in adapting the Observable D3 visualizations into the team's React dashboard. ChatGPT also helped review the grammar of Q3/Q4 write-up.
+* **Dynamic y-axis scaling (Q3):** ChatGPT helped modify the scatterplot's y-axis to automatically determine its lower and upper bounds, with additional padding. 
+
+* **NYC county labels (Q3):** ChatGPT assisted in implementing labels for NYC's five counties (BX, BK, MN, QN, SI). The labels were placed outside the plotting area on the right and connected to their corresponding diamonds using horizontal lines. When labels were too close together, their horizontal positions were adjusted to reduce overlap while preserving their original vertical coordinates.
+
+* **Heatmap interaction (Q4):** ChatGPT helped implement a thicker selection outline when a heatmap cell was clicked and synchronize the selected SVI theme and disease with the Q3 scatterplot. The implementation referred to the Observable Forum discussion [*How to update an Observable Input programmatically in notebook 2.0?*](https://talk.observablehq.com/t/how-to-update-an-observable-input-programmatically-in-notebook-2-0/10841), particularly its approach to separating input controls from reactive values and triggering input events programmatically.
+
+* **Dashboard integration and writing:** Codex assisted in adapting the Observable D3 visualizations into the team's React dashboard. ChatGPT also helped review the grammar but did not draft the Q3/Q4 write-up.
+
+**Division of Work (Human vs. AI):**
+I wrote the core D3 code except for the adaptive horizontal label positioning for Q3 and made all the high-level decisions on my own, for example, the analytical approach, visualization design, and interaction requirements for both Q3 and Q4, while AI assisted with technical implementation for Q4, debugging, and language revision as described above. The visual restyling of Q3 and Q4 in Milestone 4 was completed by Pratyush Chatterjee.
 
 Nouf:  Claude Opus 5.5 was used to transform TractScatter from an observablehq notebook to a React component.
 
