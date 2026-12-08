@@ -1,4 +1,4 @@
-# Mapping Chronic Disease and Social Vulnerability across US Counties
+# Mapping Chronic Disease and Social Vulnerability across US Counties and Census Tracts
 
 ## Milestone #5: Final Summary
 
@@ -14,31 +14,31 @@ December 2026
 
 ## 1. Problem context and statement
 
-Chronic diseases such as diabetes and heart disease are the leading causes of death and disability in the United States. According to the CDC, 60% of young adults have at least one chronic condition, rising to 75% for adults over 35. These diseases are not spread evenly: they cluster in places where people have fewer resources. Public health planning therefore needs to know **where** chronic disease is concentrated, **how it relates to social vulnerability**, and **how much the answer depends on the geographic scale and on the measure used**.
+Chronic diseases such as diabetes and heart disease are the leading causes of death and disability in the United States. According to a CDC study of 2023 Behavioral Risk Factor Surveillance System (BRFSS) data, 59.5% of adults aged 18–34, 78.4% of adults aged 35–64 and 93.0% of adults aged 65 or older reported at least one of 12 chronic conditions (Watson et al., *Preventing Chronic Disease*, 2025). These diseases are not spread evenly: they cluster in places where people have fewer resources. Public health planning therefore needs to know **where** chronic disease is concentrated, **how it relates to social vulnerability**, and **how much the answer depends on the geographic scale and on the measure used**.
 
 We combine two public CDC datasets:
 
 * **CDC PLACES (2025 release):** model-based estimates of adult prevalence for five conditions (diabetes, coronary heart disease (CHD), high blood pressure, obesity and COPD) for almost all US counties and census tracts (the missing ones are listed in section 2).
 * **CDC/ATSDR Social Vulnerability Index (SVI 2022):** a percentile rank (0 to 1) of how socially vulnerable each county and tract is, overall and in four themes: socioeconomic status, household characteristics, racial and ethnic minority status, and housing type and transportation.
 
-The project moves from national county patterns (Q1, Q3, Q4) to a case study inside New York City's five boroughs (Q2, Q5), and ends with a national tract screen that shows how a list of high-priority places depends on the criteria chosen (Q6). The national county views (Q1, Q3, Q4) use age-adjusted prevalence so that places with older and younger populations can be compared. Tract views use crude prevalence, because PLACES publishes only crude values for tracts. The one place counties and tracts meet is Q2, which compares each tract with its county's **crude** value, so like is always compared with like. NYC tracts with fewer than 500 adults are flagged and left out of summary numbers. All results are associations, not causal effects.
+The project moves from national county patterns (Q1, Q3, Q4) to a case study inside New York City's five boroughs (Q2, Q5), and ends with a national tract screen that shows how a list of high-priority places depends on the criteria chosen (Q6). The national county views (Q1, Q3, Q4) use age-adjusted prevalence so that places with older and younger populations can be compared. Tract views use crude prevalence, because PLACES publishes only crude values for tracts. The one place counties and tracts meet is Q2, which compares each tract with its county's **crude** value, so like is always compared with like. NYC tracts with fewer than 500 adults are flagged and left out of summary numbers. All findings are descriptive or associational, not causal.
 
 **Problem statement.** Where in the United States is chronic disease concentrated, how strongly does it follow social vulnerability, and how much do those answers change with the geographic scale (county or census tract) and with the measure used (prevalence rate, number of affected adults, or vulnerability)? We answer this with an interactive dashboard that lets a public health analyst move from national county patterns to individual NYC tracts and test how a list of high-priority places depends on the criteria behind it.
 
 ## 2. Data and processing pipeline
 
-**Sources.** CDC PLACES 2025 county file (age-adjusted prevalence, 3,143 counties) and tract file (crude prevalence, 83,522 US tracts); CDC/ATSDR SVI 2022 for counties and tracts (overall percentile and four themes); and 2023 Census cartographic boundary files for counties (1:20m) and tracts (1:500k). The national PLACES tract file and the SVI tract file are too large to commit to GitHub; they are listed with download links in section 10, and every smaller input is in `data/raw/`.
+**Sources.** CDC PLACES 2025 county file (age-adjusted prevalence; records for 3,143 counties and county equivalents, such as Connecticut's planning regions, of which 2,956 have estimates for the five conditions and a matching SVI score) and tract file (crude prevalence, 83,522 US tracts); CDC/ATSDR SVI 2022 for counties and tracts (overall percentile and four themes); and 2023 Census cartographic boundary files for counties (1:20m) and tracts (1:500k). The national PLACES tract file and the SVI tract file are too large to commit to GitHub; they are listed with download links in section 10, and every smaller input is in `data/raw/`.
 
-The pipeline has three stages. Each stage reads only the output of the stage before it, so every number in the dashboard can be traced back to a source file.
+The pipeline has three stages, and every number in the dashboard can be traced back to a source file through them.
 
 1. **Question tables (Milestone 2).**
    * *Q1/Q2* (`src/build_tables.py`): cleans column names, turns population strings such as "14,369" and confidence-interval strings into numbers, assigns each county a quintile class per condition, selects NYC tracts by the five county FIPS codes, and compares each tract's crude value with its county's crude value. Tracts with fewer than 500 adults (21 in NYC) are flagged.
    * *Q3/Q4* (`src/q3_q4_transform.py` and `notebooks/q3_q4_transformation.ipynb`): joins PLACES counties to SVI counties on the 5-digit FIPS code (3,143 matched; Loving County, TX, is in SVI only), then computes unweighted national Spearman correlations between overall SVI and each of the four themes and each condition, using the 2,956 counties with complete pairs. 63 data checks are recorded in `docs/validation/`.
    * *Q5/Q6* (`notebooks/Question5&6(Transformation&EDA)_.ipynb`): reads the PLACES tract file as text so tract codes keep their leading zeros, derives **estimated affected adults = crude prevalence ÷ 100 × adults 18+**, and left-joins SVI on the 11-digit tract code (83,287 of 83,522 tracts have an SVI score; SVI's −999 code is treated as missing).
-2. **Dashboard data (Milestone 3)** (`scripts/build_web_data.py`): merges those tables into the files the dashboard loads (`county.csv`, `nyc_tracts.csv`, `us_tracts.csv`, `q4_correlations.csv` and the county and NYC tract GeoJSON) and applies one 500-adult rule to every tract view. `scripts/build_tract_geo.py` builds tract outlines for every state for the Overview map.
-3. **In the browser.** Selections that depend on user input are computed live in `app/src/lib/`: quintile classes for each map, the Q5 top-10% cut-offs, and the Q6 screen. In Q6 a tract is *eligible* if it has an estimate and at least 500 adults (78,615 of 83,522 for diabetes); the prevalence and affected-adult cut-offs are national top-X% values among eligible tracts, and the SVI cut-off is the percentile 1 − X. Every push to `main` re-runs the build, the tests and the deployment through GitHub Actions.
+2. **Dashboard data (Milestone 3)** (`scripts/build_web_data.py`): merges the county and NYC tables from stage 1 with the national PLACES and SVI tract files (read directly from the raw downloads) into the files the dashboard loads (`county.csv`, `nyc_tracts.csv`, `us_tracts.csv`, `q4_correlations.csv` and the county and NYC tract GeoJSON) and applies one 500-adult rule to every tract view. `scripts/build_tract_geo.py` builds tract outlines for every state for the Overview map.
+3. **In the browser.** Selections that depend on user input are computed live in `app/src/lib/`: quintile classes for each map, the Q5 top-10% cut-offs, and the Q6 screen. In Q6 a tract is *eligible* if it has an estimate and at least 500 adults (78,615 of 83,522 for diabetes); the prevalence and affected-adult cut-offs are national top-X% values among eligible tracts, while the SVI cut-off is simply 1 − X on CDC/ATSDR's own national percentile ranking, which was computed over all US tracts, not over our eligible tracts. The three criteria therefore do not select exactly the same number of tracts (for diabetes at the top 10%: 7,992 by prevalence, 7,862 by affected adults and 8,088 by SVI). An eligible tract with no SVI score (179 for diabetes) counts as not meeting the SVI criterion, never as low vulnerability; it can still be selected on the other two criteria and is shown as "SVI not available" otherwise. Every push to `main` re-runs the build, the tests and the deployment through GitHub Actions.
 
-**Missing data.** All 120 Kentucky and 67 Pennsylvania counties, and Loving County, TX, have no PLACES estimate; maps draw them hatched gray, never as zero. 93 NYC boundary tracts have no PLACES estimate and are drawn dotted gray.
+**Missing data.** PLACES 2025 has no estimates for the five selected conditions in Kentucky and Pennsylvania (CDC did not publish estimates based on 2023 BRFSS data for these two states, and all five of our conditions are 2023 measures), so all 120 Kentucky and 67 Pennsylvania counties and their tracts have no value; Loving County, TX, is in SVI but not in the PLACES county file. Maps draw missing places hatched gray, never as zero. The same gap applies to the national tract screen in Q6: all 4,707 tracts without a diabetes estimate are in these two states, and they make up most of the 4,907 excluded tracts (the other 200 have fewer than 500 adults). 93 NYC boundary tracts have no PLACES estimate and are drawn dotted gray.
 
 ## 3. Domain questions
 
@@ -63,18 +63,18 @@ All six questions are answered in one interactive React and D3 dashboard. It ope
 ![Q1](images/q1.jpg)
 *Figure Q1. County choropleth of age-adjusted diabetes with its distribution histogram, and small multiples of all five conditions.*
 
-**Visualization.** A large county choropleth shows the selected condition in five quintile classes, with a histogram of all county values next to it (median dashed, 10th to 90th percentile shaded). Below it, five small maps show every condition side by side with their own quintiles; hovering a county on the large map outlines it on all five.
+**Visualization.** A large county choropleth shows the selected condition in five quintile classes, with a histogram of all county values next to it (median dashed, 10th to 90th percentile shaded). Below it, five small maps show every condition side by side. Each map uses its own quintile breaks, so the same colour means the same relative rank, not the same prevalence, across conditions. Hovering a county on the large map outlines it on all five.
 
-**Answer: it varies widely, and the highest rates cluster in the South.** For every condition the highest county is 2.5 to 4.7 times the lowest. Diabetes ranges from 6.0% to 23.8% (median 10.7%; the middle 80% of counties run from 8.7% to 14.2%), and Oglala Lakota County, SD, has the highest value. Most of the states with the most counties in the top fifth are Southern; Georgia and Mississippi are in the top five for all five conditions. This describes rates, not the number of people affected, which also depends on population size.
+**Answer: it varies widely, and the highest rates cluster in the South.** For every condition the highest county is 2.5 to 4.7 times the lowest. Diabetes ranges from 6.0% to 23.8% (median 10.7%; the middle 80% of counties run from 8.7% to 14.2%), and Oglala Lakota County, SD, has the highest value. Most of the states with the most counties in the top fifth are Southern; Georgia and Mississippi are in the top five for all five conditions. These rankings count top-fifth counties in each state, not the share of a state's counties, so states with many counties (such as Texas) rank higher more easily. This describes rates, not the number of people affected, which also depends on population size.
 
 ### Q2. What does a county average hide inside NYC?
 
 ![Q2](images/q2.jpg)
 *Figure Q2. NYC tract choropleth of crude diabetes prevalence, tracts by borough with each county value marked, and the borough summary table.*
 
-**Visualization.** A tract choropleth of NYC sits next to a strip and box plot of every tract in each borough on one shared y-scale, with an orange diamond marking the county (borough) value. A live table below lists, for each borough, the number of tracts, the county value, the tract range and the share of tracts more than 3 percentage points away from the county value.
+**Visualization.** A tract choropleth of NYC sits next to a strip and box plot of every tract in each borough on one shared y-scale, with an orange diamond marking the county (borough) value. The county value is CDC's own county-level crude estimate, not an average of its tracts. A live table below lists, for each borough, the number of tracts, the county value, the tract range and the share of tracts more than 3 percentage points away from the county value.
 
-**Answer: a lot.** Manhattan's diabetes value is 8.9%, but its tracts run from 1.7% to 28.8%, and 54% of them are more than 3 points away from that value. Brooklyn's tracts run from 2.9% to 30.1% around a county value of 12.0%. Across NYC, 36% of tracts are more than 3 points from their county's diabetes value (60% for high blood pressure and obesity). Of the 437 tracts in the highest diabetes class (above 15.1%), 170 are in the Bronx. A single county number hides tracts whose rates are far above or below their borough's value. A high rate alone does not show where need is greatest, which is what Q5 and Q6 examine.
+**Answer: a lot.** Manhattan's diabetes value is 8.9%, but its tracts run from 1.7% to 28.8%, and 54% of them are more than 3 points away from that value. Brooklyn's tracts run from 2.9% to 30.1% around a county value of 12.0%. Across the 2,210 NYC tracts with at least 500 adults, 36% have a diabetes estimate more than 3 percentage points from their county-level estimate (60% for high blood pressure and obesity). Of the 437 tracts in the highest diabetes class (above 15.1%), 170 are in the Bronx. A single county number hides tracts whose rates are far above or below their borough's value. A high rate alone does not show where need is greatest, which is what Q5 and Q6 examine.
 
 ### Q3. How is prevalence associated with overall social vulnerability, and how does NYC compare?
 
@@ -83,7 +83,7 @@ All six questions are answered in one interactive React and D3 dashboard. It ope
 
 **Visualization.** A scatterplot of overall SVI percentile (x) against age-adjusted prevalence (y) for 2,956 US counties, with NYC's five counties as labelled orange diamonds. The user can switch the condition and the SVI measure; the national Spearman correlation is shown above the plot.
 
-**Answer: positively, for every condition, but with different strength.** The association is strongest for diabetes (ρ = 0.75), then CHD (0.62), high blood pressure (0.60) and COPD (0.50), and weakest for obesity (0.34), which forms a broad, flat cloud. In NYC, the Bronx has both the highest SVI (0.9965) and the highest prevalence of every condition, while Manhattan has the lowest prevalence of every condition. NYC does not always follow the national trend: Manhattan's obesity value and several NYC COPD values are lower than those of many counties with similar SVI.
+**Answer: positively, for every condition, but with different strength.** The association is strongest for diabetes (ρ = 0.75), then CHD (0.62), high blood pressure (0.60) and COPD (0.50), and weakest for obesity (0.34), whose prevalence is more widely spread at every level of SVI. In NYC, the Bronx has both the highest SVI (0.9965) and the highest prevalence of every condition, while Manhattan has the lowest prevalence of every condition. NYC does not always follow the national trend: Manhattan's obesity value and several NYC COPD values are lower than those of many counties with similar SVI; this is a descriptive observation, not a formal outlier test. These are county-level associations and do not necessarily hold for individuals.
 
 ### Q4. Which SVI themes show the strongest associations?
 
@@ -92,35 +92,35 @@ All six questions are answered in one interactive React and D3 dashboard. It ope
 
 **Visualization.** A 4 × 5 heatmap shows the national Spearman correlation between each SVI theme and each condition on a fixed −1 to +1 diverging scale. Clicking a cell updates the linked scatterplot below it.
 
-**Answer: socioeconomic status, for every condition.** Socioeconomic status has the strongest association with every condition (ρ = 0.38 to 0.79, highest for diabetes), and household characteristics is second for every condition (0.33 to 0.56). Racial and ethnic minority status depends on the condition: 0.51 for diabetes but about zero for obesity (0.07) and COPD (−0.02). So "vulnerability" is not one thing; which part of it matters changes with the disease.
+**Answer: socioeconomic status, for every condition.** Of the four themes, socioeconomic status shows the strongest bivariate association with every condition (ρ = 0.38 to 0.79, highest for diabetes), and household characteristics is second for every condition (0.33 to 0.56). The racial and ethnic minority status theme shows a positive association with diabetes (0.51) but near-zero correlations with obesity (0.07) and COPD (−0.02). Different dimensions of social vulnerability therefore show different strengths of association with each condition. These are pairwise correlations: the themes are correlated with each other, so they do not show the independent contribution of any one theme.
 
 ### Q5. Do the tracts with the highest prevalence also have the most affected adults?
 
 ![Q5](images/q5.jpg)
 *Figure Q5. NYC tracts by crude diabetes prevalence and estimated affected adults, with dashed top-10% cut-offs on each axis.*
 
-**Visualization.** A scatterplot of NYC tracts with crude prevalence on x and estimated affected adults (prevalence × adults 18+) on y, coloured and shaped by borough. Dashed lines mark the top 10% of each axis, splitting the tracts into four groups. One condition picker drives the chart, the quadrant counts and the hover card; borough checkboxes under the chart act as the legend.
+**Visualization.** A scatterplot of NYC tracts with crude prevalence on x and estimated affected adults (crude prevalence ÷ 100 × adults 18+) on y, coloured and shaped by borough. Dashed lines mark the top 10% of each axis, splitting the tracts into four groups. One condition picker (the five conditions, plus current asthma, which is only available in Q5) drives the chart, the quadrant counts and the hover card; borough checkboxes under the chart act as the legend.
 
-**Answer: not always.** Among the 2,210 NYC tracts with 500 or more adults, only 97 are in the top 10% for both diabetes rate and number of affected adults, while 129 are in the top 10% for rate but not for count. High blood pressure shows the gap most clearly: 182 tracts are high-rate but not high-count, against 47 that are both. A rate map and a count map would send attention to different tracts.
+**Answer: not always.** Among the 2,210 NYC tracts with 500 or more adults, only 97 are in the top 10% for both diabetes rate and number of affected adults, while 129 are in the top 10% for rate but not for count. High blood pressure shows the gap most clearly: 182 tracts are high-rate but not high-count, against 47 that are both. A rate map and a count map would send attention to different tracts. The cut-offs are 90th percentiles, and tracts that tie at the cut-off are all included, so slightly more than 10% can qualify (226 of 2,210 tracts for diabetes rate).
 
 ### Q6. How does the selection of high-priority communities change with the criteria?
 
 ![Q6](images/q6.jpg)
 *Figure Q6. Q6 controls, the six-number readout, the overlap of the three criteria, and the map of selected tracts per county (diabetes, top 10%, at least 2 of 3).*
 
-**Visualization.** Four controls (condition, top X%, number of criteria that must be met, and map scope) drive a flat readout of six numbers (tracts in file, eligible, selected, excluded, eligible without SVI, and selected share), a bar chart of how many tracts meet each combination of the three criteria, and a map that shows selected tracts per US county or each NYC tract.
+**Visualization.** Four controls (condition, top X%, number of criteria that must be met, and map scope) drive a flat readout of six numbers (tracts in file, eligible, selected, excluded, eligible without SVI, and selected share), a bar chart of how many tracts meet each combination of the three criteria, and a map that shows selected tracts per US county or each NYC tract. The county map shows the number of selected tracts, not the share of a county's tracts, so counties with many tracts can show higher counts.
 
 **Answer: a lot; both the criteria and the threshold change the list.** With diabetes and a top-10% threshold, each criterion alone picks about 8,000 of the 78,615 eligible US tracts, but only 1,191 meet all three. Requiring any one, at least two, or all three criteria selects 17,433, 5,318 or 1,191 tracts. The threshold matters too: at "at least two", moving from the top 5% to the top 20% raises the selection from 2,070 to 13,069 tracts. Any list of places for closer review is a choice, and the choice should be stated.
 
 ## 6. Key takeaways
 
 * **Chronic disease is associated with social vulnerability.** Across US counties, more vulnerable places tend to report more of all five conditions, most strongly diabetes (ρ = 0.75) and least strongly obesity (0.34) (Q1, Q3).
-* **The socioeconomic side of vulnerability matters most.** Socioeconomic status is the SVI theme most tied to every condition; racial and ethnic minority status matters for diabetes but hardly for obesity or COPD (Q4).
-* **Scale changes the picture.** A county average hides large differences between neighbourhoods: over a third of NYC tracts are more than 3 points from their county's diabetes value (Q2).
+* **Socioeconomic status shows the strongest association.** Among the four SVI themes, socioeconomic status consistently shows the strongest bivariate association with prevalence; the racial and ethnic minority status theme is associated with diabetes but shows near-zero correlations with obesity and COPD (Q4).
+* **Scale changes the picture.** A county-level estimate hides large differences between neighbourhoods: over a third of NYC tracts with at least 500 adults are more than 3 percentage points from their county's diabetes estimate (Q2).
 * **Rate and count point to different places.** The tracts with the highest rates are often not the ones with the most affected adults (Q5), so a rate map and a count map point to different tracts, and a rate map alone can miss tracts where many affected adults live.
-* **Priority lists are choices.** Depending on whether one, two or all three criteria are required, the same data flag between 1,191 and 17,433 US tracts (Q6). Any list of places for closer review should state its criteria.
+* **Priority lists are choices.** For diabetes at a top-10% threshold, requiring one, two or all three criteria flags between 17,433 and 1,191 US tracts (Q6). Any list of places for closer review should state its criteria.
 
-**Limits.** These are associations, not causes. PLACES values are modeled estimates, not counted cases, and some PLACES model inputs (poverty, age, race and ethnicity) are also SVI variables, so part of the association comes from shared inputs. Age-adjusted county values are never compared with crude tract values; Q2 uses the county's crude value for that comparison. Crude tract differences partly reflect differences in age structure. PLACES 2025 and SVI 2022 (ACS 2018 to 2022) cover different periods.
+**Limits.** The findings are descriptive and associational, not causal. County-level associations do not necessarily reflect relationships at the individual level. PLACES values are model-based estimates, not counted cases, and some of the associations with SVI may partly reflect demographic and socioeconomic inputs that both datasets use. The correlations weight every county equally, not every resident, and do not isolate the independent contribution of each SVI theme. Age-adjusted county prevalence is never compared directly with crude tract prevalence; Q2 uses crude estimates at both levels, and differences in crude tract prevalence may partly reflect age structure. The missing Kentucky and Pennsylvania data, the exclusion of tracts with fewer than 500 adults, and the uncertainty around each estimate (PLACES publishes confidence intervals) can affect the patterns and the threshold-based selections. Finally, PLACES 2025 relies mainly on 2023 BRFSS data, while SVI 2022 is based on 2018–2022 ACS data.
 
 ## 7. How the project developed
 
@@ -147,7 +147,7 @@ As in every milestone, each member was responsible for two questions from start 
 | **Xinyu Liu** | Q3 and Q4 (county SVI join, Spearman correlations, D3 scatterplot and heatmap); wrote this final summary. |
 | **Nouf Aljomiha** | Q5 and Q6 (tract transformation and EDA, the tract scatterplot, quadrant counts and the Q6 screen). |
 
-The questions and the overall design were decided together. We consider this division of work equal.
+Each member made the analytical and design decisions for their own questions. We consider this division of work equal.
 
 ## 9. AI disclosure
 
@@ -205,7 +205,7 @@ The poster is not finished yet, and no AI has been used for it so far. If we use
 
 **Poster:** will be added to the GitHub repository when it is finished.
 
-**Previous milestones:** reports in [`docs/milestones/`](https://github.com/BioVisTeam/BioVis/tree/main/docs/milestones); Milestone 2 on the `milestone-2` branch and `m2-submission` tag; Milestone 3 on the `milestone-3` branch and `m3-main` tag.
+**Previous milestones:** reports in [`docs/milestones/`](https://github.com/BioVisTeam/BioVis/tree/main/docs/milestones); Milestone 2 on the `milestone-2` branch and `m2-submission` tag; Milestone 3 on the `milestone-3` branch and `m3-main` tag; Milestone 4 is commit `80db768` on `main`, the last commit before the Milestone 5 changes.
 
 **Data sources**
 
@@ -214,4 +214,4 @@ The poster is not finished yet, and no AI has been used for it so far. If we use
 * CDC/ATSDR SVI 2022, county and tract: [atsdr.cdc.gov SVI data download](https://www.atsdr.cdc.gov/place-health/php/svi/svi-data-documentation-download.html)
 * Census cartographic boundary files (counties and tracts): [census.gov TIGER/Line and cartographic boundaries](https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html)
 * Not in the repository because of their size: the national PLACES tract file and the SVI 2022 tract file. Download them from the links above to rebuild `app/public/data/` with `scripts/build_web_data.py`.
-* PLACES [methodology](https://www.cdc.gov/places/methodology/index.html) and [release notes](https://www.cdc.gov/places/current-release-notes/index.html); CDC [chronic disease overview](https://www.cdc.gov/chronic-disease/about/index.html)
+* PLACES [methodology](https://www.cdc.gov/places/methodology/index.html) and [release notes](https://www.cdc.gov/places/current-release-notes/index.html); CDC [chronic disease overview](https://www.cdc.gov/chronic-disease/about/index.html); Watson KB et al., [Trends in Multiple Chronic Conditions Among US Adults, by Life Stage, BRFSS 2013–2023](https://www.cdc.gov/pcd/issues/2025/24_0539.htm), *Preventing Chronic Disease* 2025;22:240539

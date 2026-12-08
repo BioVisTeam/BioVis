@@ -45,7 +45,7 @@ export default function Methods() {
       <ul>
         <li>Q3 and Q4 use the <strong>Spearman rank correlation</strong> across counties with both values (n = 2,956 for the five conditions). The repo's tables (q3_national_summary.csv, q4_correlations.csv) use the same measure; the app's tests check two of them.</li>
         <li>Q5 cut-offs and quadrant counts use tracts with 500 or more adults.</li>
-        <li>Estimated affected adults = crude prevalence × adults 18 and over, unrounded in calculations and rounded when shown.</li>
+        <li>Estimated affected adults = crude prevalence ÷ 100 × adults 18 and over, unrounded in calculations and rounded when shown.</li>
       </ul>
 
       <h3>Counts from the build</h3>

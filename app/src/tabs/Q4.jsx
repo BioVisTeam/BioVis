@@ -54,7 +54,7 @@ export default function Q4() {
         ["Racial and ethnic minority status (theme 3) depends most on the condition.", "Moderately strong for diabetes (0.51), weak for coronary heart disease (0.16), and about zero for obesity (0.07) and COPD (-0.02). Its COPD scatter has almost no trend."],
         ["Housing type and transportation (theme 4) is modest throughout.", "From 0.17 (obesity) to 0.43 (diabetes). It is not a PLACES model input, yet it is not uniformly the weakest theme."],
         ["Only one cell is negative, and it is close to zero.", "Theme 3 and COPD (-0.0164), so it is drawn in an almost neutral colour."],
-        ["Obesity is the weakest column.", "No theme reaches 0.4 for obesity, matching its flat cloud in Q3."],
+        ["Obesity is the weakest column.", "No theme reaches 0.4 for obesity, matching its widely spread cloud in Q3."],
       ]}
       caveats={[
         "Association, not cause. Theme 1 includes below-150% poverty and no high-school diploma, both repeated in PLACES inputs; theme 3 includes minority status and race/ethnicity groups. These overlaps are discussed in Q3 and Data & Methods.",

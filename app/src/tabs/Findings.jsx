@@ -22,8 +22,8 @@ const FINDINGS = [
   },
   {
     q: "q4",
-    head: "Socioeconomic status is the theme most tied to disease.",
-    text: "SVI theme 1 (socioeconomic) has the strongest association with every condition (0.38 to 0.79). Racial and ethnic minority status depends on the condition: 0.51 for diabetes, about zero for obesity and COPD. So 'vulnerability' is not one thing; which part of it matters changes with the disease.",
+    head: "Socioeconomic status shows the strongest association of the four SVI themes.",
+    text: "SVI theme 1 (socioeconomic) shows the strongest pairwise correlation with every condition (0.38 to 0.79). The racial and ethnic minority status theme is associated with diabetes (0.51) but near zero for obesity and COPD. The themes overlap, so these correlations do not show the independent effect of any one theme.",
   },
   {
     q: "q5",
@@ -39,7 +39,8 @@ const FINDINGS = [
 
 const LIMITS = [
   "Associations, not causes. Nothing here shows that vulnerability causes disease.",
-  "PLACES values are modeled estimates, not counted cases, and some PLACES model inputs (poverty, age, race and ethnicity) are also SVI variables, so part of the association is shared inputs.",
+  "PLACES values are modeled estimates, not counted cases, and some PLACES model inputs (poverty, age, race and ethnicity) are also SVI variables, so some of the association may partly reflect those shared inputs. County-level associations do not necessarily hold for individuals.",
+  "Correlations weight every county equally, not every resident.",
   "County maps and correlations use age-adjusted values; tract views use crude values. Q2 compares tracts with the county's crude value, so age-adjusted and crude values are never mixed.",
   "PLACES 2025 and SVI 2022 (ACS 2018-2022) cover different periods. Kentucky, Pennsylvania and Loving County, TX have no PLACES estimate.",
 ];
@@ -79,7 +80,7 @@ export default function Findings() {
         <p>
           The national views (Q1, Q3, Q4) show a consistent gradient: counties that are poorer and more vulnerable report
           more chronic disease, and this is strongest for diabetes. The NYC views (Q2, Q5) show that the gradient runs
-          inside cities too, and that county averages and rates alone hide where most affected people live. Q6 turns this
+          inside cities too, and that county estimates and rates alone can hide tracts where many affected adults live. Q6 turns this
           into a screen and shows that its result is only as good as the criteria behind it.
         </p>
       </section>
