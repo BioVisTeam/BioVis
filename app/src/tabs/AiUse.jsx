@@ -14,7 +14,13 @@ export default function AiUse() {
       <p>I wrote the core D3 code except for the adaptive horizontal label positioning for Q3 and made all the high-level decisions on my own, for example, the analytical approach, visualization design, and interaction requirements for both Q3 and Q4, while AI assisted with technical implementation for Q4, debugging, and language revision as described above. The visual restyling of Q3 and Q4 in Milestone 4 was completed by Pratyush Chatterjee.</p>
 
       <h2>Nouf Aljomiha</h2>
-      <p>Claude Opus 5.5 assisted with converting the TractScatter D3 code (the Q5 scatterplot) from an Observable notebook to a React component and with debugging its dashboard integration. All output was reviewed and edited by the author.</p>
+        <p>I used Anthropic Claude (Claude Opus 5.5) to assist with D3 implementation, React integration, debugging, and writing for Q5, focusing on the following tasks:</p>
+        <ul>
+          <li><strong>Dashboard integration (Q5):</strong> Claude assisted in converting the Observable visualization into the team's React component (<code>TractScatter.jsx</code>), keeping the dashboard's shared hover and click-to-pin behavior, adding top-10% reference lines, and coloring points by borough. It also helped debug why the chart did not render, including the props passed from <code>Q5.jsx</code> and the CSV file path</li>
+          <li><strong>Writing:</strong> Claude helped edit parts of the Milestone 3 write-up</li>
+            </ul>
+      <h3>Division of Work (Human vs. AI)</h3>
+      <p>I made the high-level decisions including the research question, the data transformation (estimated affected adults = crude prevalence ÷ 100 × adults 18+), the visualization design, and the interaction requirements (choosing a condition and comparing boroughs). Claude assisted with adapting the D3 and React code, debugging the dashboard integration, and revising text as described above. I reviewed, tested, and edited all AI-assisted code and text before adding it to the project.</p>
 
       <h2>Pratyush Chatterjee</h2>
       <ul>
