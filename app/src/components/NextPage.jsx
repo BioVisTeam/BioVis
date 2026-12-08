@@ -40,14 +40,15 @@ export default function NextPage({ next, go }) {
       </section>
     );
   }
-  // The three small tiles: the pages that follow the next one, wrapping around.
+  // Tiles in reading order (left to right, top to bottom): the next page (top-left, the one that grows),
+  // then the three pages after it, wrapping around.
   const at = SHOWN.indexOf(next);
   const others = [1, 2, 3].map((n) => SHOWN[(at + n) % SHOWN.length]);
   const tile = (id) => ({ src: previewUrl(id), alt: PAGE_META[id].title, label: PAGE_META[id].title });
   return (
     <section aria-label="Next page" className="next-full">
       <ScrollChoreography
-        tiles={{ topLeft: tile(others[0]), bottomLeft: tile(others[1]), bottomRight: tile(others[2]), topRight: tile(next) }}
+        tiles={{ topLeft: tile(next), topRight: tile(others[0]), bottomLeft: tile(others[1]), bottomRight: tile(others[2]) }}
         onComplete={() => go(next)}>
         <div className="next-scrim">{copy}</div>
       </ScrollChoreography>

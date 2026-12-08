@@ -5,7 +5,10 @@ import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, us
 import { useRef } from "react";
 import { cn } from "@/lib/utils";
 
-const POS = ["topLeft", "bottomLeft", "bottomRight", "topRight"];
+// Reading order (Z): top-left, top-right, bottom-left, bottom-right. The hero (the next page) is top-left,
+// so the grid reads in page order. Tiles hold their corners, then gather at the centre; they never swap places.
+const POS = ["topLeft", "topRight", "bottomLeft", "bottomRight"];
+const HERO = "topLeft";
 
 export function ScrollChoreography({ className, tiles, children, onComplete }) {
   const containerRef = useRef(null);
@@ -31,15 +34,15 @@ export function ScrollChoreography({ className, tiles, children, onComplete }) {
   const p = reduce ? scrollYProgress : smooth;
 
   const xL = "-22vw", xR = "22vw", yT = "-21vh", yB = "21vh";
-  const K = [0, 0.3, 0.35, 0.65, 1];
-  const tlX = useTransform(p, K, [xL, xL, xL, "0vw", "0vw"]);
-  const tlY = useTransform(p, K, [yT, yB, yB, "0vh", "0vh"]);
-  const brX = useTransform(p, K, [xR, xR, xR, "0vw", "0vw"]);
-  const brY = useTransform(p, K, [yB, yT, yT, "0vh", "0vh"]);
-  const blX = useTransform(p, K, [xL, xL, xL, "0vw", "0vw"]);
-  const blY = useTransform(p, K, [yB, yB, yB, "0vh", "0vh"]);
-  const trX = useTransform(p, K, [xR, xR, xR, "0vw", "0vw"]);
-  const trY = useTransform(p, K, [yT, yT, yT, "0vh", "0vh"]);
+  const K = [0, 0.35, 0.65, 1];
+  const tlX = useTransform(p, K, [xL, xL, "0vw", "0vw"]);
+  const tlY = useTransform(p, K, [yT, yT, "0vh", "0vh"]);
+  const trX = useTransform(p, K, [xR, xR, "0vw", "0vw"]);
+  const trY = useTransform(p, K, [yT, yT, "0vh", "0vh"]);
+  const blX = useTransform(p, K, [xL, xL, "0vw", "0vw"]);
+  const blY = useTransform(p, K, [yB, yB, "0vh", "0vh"]);
+  const brX = useTransform(p, K, [xR, xR, "0vw", "0vw"]);
+  const brY = useTransform(p, K, [yB, yB, "0vh", "0vh"]);
   const heroW = useTransform(p, [0.65, 0.7, 0.9, 1], ["40vw", "40vw", "100vw", "100vw"]);
   const heroH = useTransform(p, [0.65, 0.7, 0.9, 1], ["40vh", "40vh", "100vh", "100vh"]);
   const heroR = useTransform(p, [0.7, 0.9], [18, 0]);
@@ -47,7 +50,7 @@ export function ScrollChoreography({ className, tiles, children, onComplete }) {
   const overlay = useTransform(p, [0.85, 1], [0, 1]);
   const overlayEvents = useTransform(p, (v) => (v > 0.9 ? "auto" : "none"));
 
-  const motionFor = { topLeft: [tlX, tlY, 10], bottomRight: [brX, brY, 20], bottomLeft: [blX, blY, 30], topRight: [trX, trY, 40] };
+  const motionFor = { topLeft: [tlX, tlY, 40], topRight: [trX, trY, 30], bottomLeft: [blX, blY, 20], bottomRight: [brX, brY, 10] };
 
   return (
     <div ref={containerRef} className={cn("choreo", className)}>
@@ -55,7 +58,7 @@ export function ScrollChoreography({ className, tiles, children, onComplete }) {
         {POS.map((k) => {
           const t = tiles[k];
           const [x, y, z] = motionFor[k];
-          const hero = k === "topRight";
+          const hero = k === HERO;
           return (
             <motion.div key={k} className="choreo-tile" aria-hidden="true"
               style={{ x, y, zIndex: z, ...(hero ? { width: heroW, height: heroH, borderRadius: heroR } : { opacity: under }) }}>

@@ -15,6 +15,7 @@ import OverlapBars from "../../../d3-visualisations/q6/OverlapBars.jsx";
 import Legend from "../components/Legend.jsx";
 import HoverCard from "../components/HoverCard.jsx";
 import Question from "../components/Question.jsx";
+import Controls, { Control } from "../components/Controls.jsx";
 import SmoothTab from "@/components/ui/smooth-tab";
 import LiquidSlider from "@/components/ui/liquid-slider";
 
@@ -78,19 +79,25 @@ export default function Q6() {
   }, [r]);
 
   const readText = "Eligible = a crude estimate and at least 500 adults. Three criteria, each the top X% among eligible tracts nationally: prevalence (crude %), affected adults (estimated count), and overall SVI. A tract is selected when it meets at least k of the three (k = 1 is 'any', k = 3 is 'all'). A tract with no SVI can still meet the other two; it is counted as 'SVI not available', never as 'not selected'. Change the condition, the threshold X and k to see the counts, the overlap bars and the map update.";
-  const pct1 = (x) => `${(x * 100).toFixed(0)}%`;
+  const pct1 = (x) => `${(x * 100).toFixed(x < 0.01 ? 1 : 0)}%`; // one decimal under 1%, so a small share never reads as 0%
   const sel = (n) => `${fmtInt(n)}`;
 
   return (
     <Question
       title="Q6. Places for closer review"
+      by={QBY.q6.by}
       question={QBY.q6.question}
+      read={readText}
       answer={`With the default (diabetes, top 10%, at least 2 of 3 criteria), ${sel(base.selected)} of the ${sel(base.eligible)} eligible US tracts are selected. Each criterion alone picks about 8,000 tracts, but only ${sel(base.overlap.PCS)} meet all three. The criterion you choose changes the answer more than the threshold does.`}
       shows={[
+        ["The criteria pick different places.", "With the default settings, each criterion alone picks about 8,000 tracts (prevalence 7,992, affected adults 7,862, SVI 8,088), but only 1,191 meet all three."],
+        ["k matters more than X.", "For diabetes at the top 10%, needing any one criterion selects 17,433 tracts, at least two selects 5,318 and all three 1,191. Moving X from 5% to 20% at k = 2 takes the selection from 2,070 to 13,069."],
+        ["The condition matters too.", "At the default settings, diabetes selects 5,318 tracts and high blood pressure 3,388. Only 282 tracts meet all three criteria for high blood pressure, against 1,191 for diabetes."],
+        ["Large urban counties hold the most selected tracts.", "By default: Harris, TX 201; Los Angeles, CA 171; Miami-Dade, FL 170; Cook, IL 143; the Bronx 141. Selected tracts fall in 898 counties."],
+        ["NYC.", `With the same national cut-offs, ${sel(nyc.selected)} of ${sel(nyc.eligible)} eligible NYC tracts are selected; switch the map scope to NYC to see them.`],
         `Current cut-offs (US tracts; ${COND_LABEL[cond]}, X = ${X}%): prevalence at or above ${cutP.toFixed(1)}%; affected adults at or above ${fmtInt(cutA)}; SVI at or above ${r.cutoffs.svi.toFixed(2)}.`,
         `Eligible ${sel(r.eligible)} of ${sel(r.tracts)} US tracts; excluded ${sel(r.excluded)} (no estimate or under 500 adults); eligible with SVI missing ${sel(r.sviMissing)}.`,
         `Among US tracts, meets the prevalence criterion ${sel(r.overlap.P + r.overlap.PC + r.overlap.PS + r.overlap.PCS)}; the affected-adults criterion ${sel(r.overlap.C + r.overlap.PC + r.overlap.CS + r.overlap.PCS)}; the SVI criterion ${sel(r.overlap.S + r.overlap.PS + r.overlap.CS + r.overlap.PCS)}. The criteria overlap, so these do not add up.`,
-        `NYC, same national cut-offs: ${sel(nyc.selected)} selected of ${sel(nyc.eligible)} eligible NYC tracts.`,
       ]}
       caveats={[
         "Scope: Q6 selects across all US tracts. Its US map summarises the selected tracts by county and NYC tracts are shown individually. National tract outlines are on the Overview map.",
@@ -98,26 +105,24 @@ export default function Q6() {
         "The criteria partly restate PLACES and SVI inputs (the overlap in Data & Methods). Places for closer review are an exploratory screen, not a judgement about care or priority.",
       ]}
     >
-      <div className="q6-controls">
-        <label>Condition
+      <Controls className="q6-controls">
+        <label className="control"><span className="control-label">Condition</span>
           <select value={cond} onChange={(e) => setQ6({ cond: e.target.value })}>
             {CONDITIONS.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
           </select>
         </label>
         <LiquidSlider label="Top X%" unit="%" min={1} max={25} step={1} value={Xnow} formatValue={fmtX}
           onValueChange={(v) => setQ6({ X: v })} />
-        <fieldset>
-          <legend>Criteria met (k)</legend>
+        <Control label="Criteria met (k)">
           <SmoothTab label="Criteria met (k)" items={K_ITEMS} value={String(k)} onChange={(id) => setQ6({ k: +id })} />
-        </fieldset>
-        <fieldset>
-          <legend>Map scope</legend>
+        </Control>
+        <Control label="Map scope">
           <SmoothTab label="Map scope" items={SCOPE_ITEMS} value={scope} onChange={(id) => setQ6({ scope: id })} />
-        </fieldset>
-      </div>
+        </Control>
+      </Controls>
 
-      <h2>US tracts</h2>
-      <div className="counts-panel" aria-live="polite" aria-label="US tracts">
+      <h2>US tracts, current selection</h2>
+      <div className="counts-panel readout" aria-live="polite" aria-label="US tracts">
         <div><span>Tracts in file</span><strong>{fmtInt(r.tracts)}</strong></div>
         <div><span>Eligible</span><strong>{fmtInt(r.eligible)}</strong></div>
         <div><span>Selected (meets at least {k})</span><strong>{fmtInt(r.selected)}</strong></div>
@@ -130,10 +135,7 @@ export default function Q6() {
         <div>
           <h2>US tracts: overlap of the three criteria (eligible tracts)</h2>
           <OverlapBars overlap={r.overlap} ariaLabel="US tracts: overlap of prevalence, affected adults and SVI criteria" />
-          <section className="q6-read">
-            <h2>How to read it</h2>
-            <p>{readText}</p>
-          </section>
+          <HoverCard cond={cond} />
         </div>
         <div>
           <h2>{scope === "US" ? "Selected tracts per county" : "NYC tracts by selection status"}</h2>
@@ -156,7 +158,6 @@ export default function Q6() {
               <div className="legend-row"><span className="swatch dotted" /> not eligible (no estimate or under 500 adults)</div>
             </div>
           )}
-          <HoverCard cond={cond} />
         </div>
       </div>
     </Question>

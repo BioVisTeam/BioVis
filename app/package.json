@@ -10,6 +10,9 @@
     "test": "node --test"
   },
   "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.1",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
     "@react-three/fiber": "^8.18.0",
     "clsx": "^2.1.1",
     "d3": "^7.9.0",

@@ -13,10 +13,10 @@ export default function AiUse() {
       <h3>Division of Work (Human vs. AI)</h3>
       <p>I wrote the core D3 code except for the adaptive horizontal label positioning for Q3 and made all the high-level decisions on my own, for example, the analytical approach, visualization design, and interaction requirements for both Q3 and Q4, while AI assisted with technical implementation for Q4, debugging, and language revision as described above. The visual restyling of Q3 and Q4 in Milestone 4 was completed by Pratyush Chatterjee.</p>
 
-      <h2>Nouf</h2>
-      <p>Claude Opus 5.5 was used to transform TractScatter from an observablehq notebook to a React component.</p>
+      <h2>Nouf Aljomiha</h2>
+      <p>Claude Opus 5.5 assisted with converting the TractScatter D3 code (the Q5 scatterplot) from an Observable notebook to a React component and with debugging its dashboard integration. All output was reviewed and edited by the author.</p>
 
-      <h2>Pratyush</h2>
+      <h2>Pratyush Chatterjee</h2>
       <ul>
         <li>Coding Assistance & Debugging: Claude Haiku 5.5 and Claude Sonnet 5.5 (via Claude Code) were used as collaborative coding partners to debug, troubleshoot, and refine the React components, state management, D3 chart modules, and calculation scripts.</li>
         <li>Deployment & Operations: The GitHub Actions workflow, GitHub Pages settings, and build scripts were set up and handled entirely by AI.</li>

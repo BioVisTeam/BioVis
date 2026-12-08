@@ -44,13 +44,17 @@ export default function Q4() {
   return (
     <Question
       title="Q4. Which SVI themes associate most with each condition"
+      by={QBY.q4.by}
       question={QBY.q4.question}
       answer={`Theme 1 (socioeconomic) has the strongest association with diabetes (rho 0.7859). Theme 3 (racial and ethnic minority status) is about zero for COPD (rho -0.0164).`}
       read="Rows are the four SVI themes, columns the five conditions, and each cell prints the Spearman rho across counties. The colour scale runs from -1 (blue) through dark neutral at 0 to +1 (orange) and is fixed, so cells are comparable. Click a cell to draw that theme against that condition in the scatter below."
       shows={[
-        "Theme 1 (socioeconomic) is the strongest across conditions: diabetes 0.79, CHD 0.71, high blood pressure 0.66, COPD 0.62, obesity 0.38.",
-        "Theme 3 (racial and ethnic minority status) is strong for diabetes (0.51) but near zero for obesity (0.07) and COPD (-0.02).",
-        "Theme 4 (housing type and transport) ranges from 0.17 (obesity) to 0.43 (diabetes). It is not a PLACES model input, but its associations are not uniformly the weakest.",
+        ["Socioeconomic status (theme 1) is the strongest for every condition.", "Diabetes 0.79, coronary heart disease 0.71, high blood pressure 0.66, COPD 0.62, obesity 0.38. Its scatter against diabetes is a clear rising band that widens at the top."],
+        ["Household characteristics (theme 2) is second for every condition.", "From 0.56 (diabetes) down to 0.33 (obesity): weaker than theme 1, but consistent."],
+        ["Racial and ethnic minority status (theme 3) depends most on the condition.", "Moderately strong for diabetes (0.51), weak for coronary heart disease (0.16), and about zero for obesity (0.07) and COPD (-0.02). Its COPD scatter has almost no trend."],
+        ["Housing type and transportation (theme 4) is modest throughout.", "From 0.17 (obesity) to 0.43 (diabetes). It is not a PLACES model input, yet it is not uniformly the weakest theme."],
+        ["Only one cell is negative, and it is close to zero.", "Theme 3 and COPD (-0.0164), so it is drawn in an almost neutral colour."],
+        ["Obesity is the weakest column.", "No theme reaches 0.4 for obesity, matching its flat cloud in Q3."],
       ]}
       caveats={[
         "Association, not cause. Theme 1 includes below-150% poverty and no high-school diploma, both repeated in PLACES inputs; theme 3 includes minority status and race/ethnicity groups. These overlaps are discussed in Q3 and Data & Methods.",

@@ -13,6 +13,7 @@ import Boxplots from "../../../d3-visualisations/q2/Boxplots.jsx";
 import Legend from "../components/Legend.jsx";
 import HoverCard from "../components/HoverCard.jsx";
 import Question from "../components/Question.jsx";
+import Controls, { Control } from "../components/Controls.jsx";
 
 const COND_ITEMS = CONDITIONS.map((c) => ({ id: c.key, title: c.label }));
 
@@ -64,13 +65,16 @@ export default function Q2() {
   return (
     <Question
       title="Q2. What a county average hides inside NYC"
+      by={QBY.q2.by}
       question={QBY.q2.question}
       answer="A lot. In Manhattan, the diabetes county value is 8.9%, but tracts run from 1.7% to 28.8%, and 54% of Manhattan tracts sit more than 3 points from the county value."
       read="The map colours NYC tracts by five equal-count classes across all NYC tracts with 500 or more adults (crude values). White hatch: fewer than 500 adults, excluded from statistics. Dotted: no estimate. The box plots show each borough's tracts on one y-scale: dots are tracts, the box is the middle 50%, whiskers run from p10 to p90, and the red diamond is the county value. Drag down the box plot to brush a range of values; tracts in the range are highlighted on the map. Click a borough name to zoom to it. Hover a tract for its value, CI, adults and difference from the county."
       shows={[
-        "Tracts are compared with the county's crude value, never with its age-adjusted value (Q1).",
-        "Manhattan diabetes: county 8.9%; tracts 1.7% to 28.8%; 54% of tracts more than 3 points from the county value.",
-        "Other boroughs (diabetes, county value): Bronx 16.1%, Brooklyn 12.0%, Queens 14.3%, Staten Island 11.9%. The live table below gives the same comparison for the selected condition.",
+        ["Manhattan has the largest gap.", "Its diabetes county value is 8.9%, but its tracts run from 1.7% to 28.8%, and 54% of them sit more than 3 points from the county value."],
+        ["Every borough hides a wide range.", "For diabetes: Bronx 5.9 to 23.1% around a county value of 16.1%; Brooklyn 2.9 to 30.1% (county 12.0%); Queens 2.8 to 24.2% (14.3%); Staten Island 8.6 to 27.6% (11.9%). Staten Island is the most uniform: 12% of its tracts are more than 3 points away."],
+        ["Across NYC, a third of tracts differ by more than 3 points.", "For diabetes, 36% of the 2,210 tracts with 500 or more adults are more than 3 points from their own county value. For high blood pressure and obesity it is 60%; for coronary heart disease and COPD, whose values are lower, it is 5% and 10%."],
+        ["The highest class is concentrated in the Bronx.", "Of the 437 NYC tracts in the top diabetes class (above 15.1%), 170 are in the Bronx, which is half of the Bronx's 341 tracts. Queens has 134, Brooklyn 93, Manhattan 29 and Staten Island 11."],
+        ["Like with like.", "Tracts are compared with the county's crude value, never with its age-adjusted value (Q1). The live table below gives the same comparison for the selected condition."],
       ]}
       caveats={[
         "Tract values are crude and come from a model applied to census block counts; the page has no tract-level input. The spread is modeled variation from tract demographics, not measured tract disease.",
@@ -78,10 +82,12 @@ export default function Q2() {
         "Q2 covers NYC only, by design. The Overview map also shows tract outlines for other states when you zoom in.",
       ]}
     >
-      <div className="cond-picker">
-        <SmoothTab label="Condition" items={COND_ITEMS} value={cond} onChange={(k) => set({ cond: k, brush: null })} />
-        {borough && <button className="pill" onClick={() => set({ borough: null })}>Show all NYC</button>}
-      </div>
+      <Controls>
+        <Control label="Condition">
+          <SmoothTab label="Condition" items={COND_ITEMS} value={cond} onChange={(k) => set({ cond: k, brush: null })} />
+        </Control>
+        {borough && <Control label="Borough"><button className="pill" onClick={() => set({ borough: null })}>Show all NYC</button></Control>}
+      </Controls>
       <div className="q2-main">
         <div>
           <h2>{COND_LABEL[cond]}, crude, NYC tracts</h2>
