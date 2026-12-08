@@ -7,13 +7,13 @@ import { useAppState } from "../state/AppState.jsx";
 const FINDINGS = [
   {
     q: "q1",
-    head: "Chronic disease is unevenly spread across US counties, and the South carries most of it.",
+    head: "Chronic disease is unevenly spread across US counties, and the highest rates cluster in the South.",
     text: "For every condition the highest county is 2.5 to 4.7 times the lowest. Diabetes ranges from 6.0% to 23.8% (median 10.7%). Georgia and Mississippi are among the five states with the most top-fifth counties for all five conditions, and a few counties, led by Oglala Lakota, SD, top several lists at once.",
   },
   {
     q: "q2",
     head: "A county average hides large differences between neighbourhoods.",
-    text: "Manhattan's diabetes value is 8.9%, but its tracts run from 1.7% to 28.8%, and 54% of them are more than 3 points away from it. Across NYC, 36% of tracts are more than 3 points from their county's diabetes value. County numbers alone would miss the tracts with the most need.",
+    text: "Manhattan's diabetes value is 8.9%, but its tracts run from 1.7% to 28.8%, and 54% of them are more than 3 points away from it. Across NYC, 36% of tracts are more than 3 points from their county's diabetes value. A county number alone hides tracts far above or below it.",
   },
   {
     q: "q3",
@@ -40,7 +40,7 @@ const FINDINGS = [
 const LIMITS = [
   "Associations, not causes. Nothing here shows that vulnerability causes disease.",
   "PLACES values are modeled estimates, not counted cases, and some PLACES model inputs (poverty, age, race and ethnicity) are also SVI variables, so part of the association is shared inputs.",
-  "County values are age-adjusted; tract values are crude. The two are never compared directly.",
+  "County maps and correlations use age-adjusted values; tract views use crude values. Q2 compares tracts with the county's crude value, so age-adjusted and crude values are never mixed.",
   "PLACES 2025 and SVI 2022 (ACS 2018-2022) cover different periods. Kentucky, Pennsylvania and Loving County, TX have no PLACES estimate.",
 ];
 
