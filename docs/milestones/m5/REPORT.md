@@ -114,7 +114,8 @@ All six questions are answered in one interactive React and D3 dashboard. It ope
 
 ## 6. Key takeaways
 
-* **Chronic disease is associated with social vulnerability.** Across US counties, more vulnerable places tend to report more of all five conditions, most strongly diabetes (ρ = 0.75) and least strongly obesity (0.34) (Q1, Q3).
+* **Chronic disease prevalence varies geographically.** Across the US counties with estimates, the highest-prevalence counties are concentrated in the South, although the leading states differ by condition (for example Arkansas for coronary heart disease, Tennessee and Missouri for COPD) (Q1).
+* **Chronic disease is associated with social vulnerability.** Across US counties, more vulnerable places tend to report more of all five conditions, most strongly diabetes (ρ = 0.75) and least strongly obesity (0.34) (Q3).
 * **Socioeconomic status shows the strongest association.** Among the four SVI themes, socioeconomic status consistently shows the strongest bivariate association with prevalence; the racial and ethnic minority status theme is associated with diabetes but shows near-zero correlations with obesity and COPD (Q4).
 * **Scale changes the picture.** A county-level estimate hides large differences between neighbourhoods: over a third of NYC tracts with at least 500 adults are more than 3 percentage points from their county's diabetes estimate (Q2).
 * **Rate and count point to different places.** The tracts with the highest rates are often not the ones with the most affected adults (Q5), so a rate map and a count map point to different tracts, and a rate map alone can miss tracts where many affected adults live.
