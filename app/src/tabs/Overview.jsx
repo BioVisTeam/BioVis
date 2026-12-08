@@ -9,6 +9,7 @@ import Histogram from "../../../d3-visualisations/shared/Histogram.jsx";
 import Legend from "../components/Legend.jsx";
 import HoverCard from "../components/HoverCard.jsx";
 import ViewToggle from "../components/ViewToggle.jsx";
+import Controls from "../components/Controls.jsx";
 
 const MEASURES = [...CONDITIONS, ...SVI_MEASURES];
 const num = (v) => (v === "" || v == null ? null : +v);
@@ -41,7 +42,7 @@ export default function Overview() {
         <p className="lead">Colour every US county by one measure, then filter, brush and zoom to find places.</p>
       </header>
 
-      <div className="filter-bar">
+      <Controls className="filter-bar">
         <label>Colour by
           <select value={measure} onChange={(e) => set({ measure: e.target.value, brush: null })}>
             {MEASURES.map((m) => <option key={m.key} value={m.key}>{m.label}</option>)}
@@ -71,7 +72,7 @@ export default function Overview() {
           onChange={(e) => set({ showMissing: e.target.checked })} /> show missing (hatched)</label>
         <label className="check"><input type="checkbox" checked={flagSmall}
           onChange={(e) => set({ flagSmall: e.target.checked })} /> flag tracts under {SMALL_TRACT_ADULTS} adults</label>
-      </div>
+      </Controls>
 
       <div className="overview-grid" id="map">
         <UsMap countyScale={countyScale} usTractScale={usTractScale} />

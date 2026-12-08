@@ -52,11 +52,7 @@ export default function Scatter({ points, sviName, disease, rho, ariaLabel }) {
         `translate(${scatterMargin.left}, ${scatterMargin.top})`
       );
 
-    scatterChart.append("rect")
-      .attr("width", scatterInnerWidth)
-      .attr("height", scatterInnerHeight)
-      .attr("fill", "rgba(255,255,255,0.03)");
-
+    // No tinted plot panel: gridlines alone frame the plot (same as the other charts).
     // Subtle gridlines, one per tick.
     const grid = scatterChart.append("g").attr("class", "grid").style("pointer-events", "none");
     grid.selectAll("line.gy").data(yAxis.ticks()).join("line").attr("class", "gy")

@@ -13,16 +13,18 @@ import Q3 from "./tabs/Q3.jsx";
 import Q4 from "./tabs/Q4.jsx";
 import Q5 from "./tabs/Q5.jsx";
 import Q6 from "./tabs/Q6.jsx";
+import Findings from "./tabs/Findings.jsx";
 import Methods from "./tabs/Methods.jsx";
 import AiUse from "./tabs/AiUse.jsx";
 
 const PAGES = {
-  home: Home, overview: Overview, q1: Q1, q2: Q2, q3: Q3, q4: Q4, q5: Q5, q6: Q6, methods: Methods, ai: AiUse,
+  home: Home, overview: Overview, q1: Q1, q2: Q2, q3: Q3, q4: Q4, q5: Q5, q6: Q6, findings: Findings, methods: Methods, ai: AiUse,
 };
 const NAV = [
   { id: "home", label: "Home" },
   { id: "overview", label: "Overview" },
   { id: "questions", label: "Questions" },
+  { id: "findings", label: "Key findings" },
   { id: "methods", label: "Data & Methods" },
   { id: "ai", label: "AI use" },
 ];
@@ -67,17 +69,29 @@ function QuestionsMenu({ label, current, tab, go }) {
 // Order of pages with a "Next" block at the bottom: home .. q6 (methods and AI use end the tour).
 const NEXT = Object.fromEntries(PAGE_ORDER.slice(0, -2).map((id, i) => [id, PAGE_ORDER[i + 1]]));
 
+// Sticky sub-navigation for the question pages and Key findings: it stays under the header while
+// scrolling. The reading-progress line is its bottom edge.
+const STEPS = [...QUESTION_TABS, { id: "findings", short: "Q1–6", label: "Key findings" }];
+
 function Stepper({ tab, go }) {
+  // On narrow screens the bar scrolls sideways: keep the current step in view.
+  const ref = useRef(null);
+  useEffect(() => {
+    const nav = ref.current, cur = nav?.querySelector('[aria-current="page"]');
+    if (!nav || !cur || nav.scrollWidth <= nav.clientWidth) return;
+    nav.scrollTo({ left: cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2, behavior: "smooth" });
+  }, [tab]);
   return (
     <LayoutGroup id="stepper">
-      <nav className="stepper" aria-label="Questions">
-        {QUESTION_TABS.map((q) => (
+      <nav className="stepper" aria-label="Questions" ref={ref}>
+        {STEPS.map((q) => (
           <button key={q.id} className="step" aria-current={tab === q.id ? "page" : undefined} onClick={() => go(q.id)}>
             {tab === q.id && <motion.span layoutId="step-pill" className="step-pill" transition={{ type: "spring", stiffness: 420, damping: 38 }} />}
             <span className="step-q">{q.short}</span>
             <span className="step-label">{q.label}</span>
           </button>
         ))}
+        <ScrollBar />
       </nav>
     </LayoutGroup>
   );
@@ -100,6 +114,7 @@ export default function App() {
   const Page = PAGES[state.tab] || Home;
   const go = (id) => set({ tab: id, hover: null });
   const inQuestions = /^q\d$/.test(state.tab);
+  const withStepper = inQuestions || state.tab === "findings";
   const reduce = !!useReducedMotion();
   // Direction: moving forward in the page order slides up, backward slides down.
   const idx = PAGE_ORDER.indexOf(state.tab);
@@ -131,9 +146,8 @@ export default function App() {
           </nav>
         </div>
       </header>
-      {inQuestions && <ScrollBar />}
       <main id="main" className={state.tab === "home" ? "page page-home" : "page"}>
-        {inQuestions && <div className="wrap"><Stepper tab={state.tab} go={go} /></div>}
+        {withStepper && <div className="stepper-dock"><div className="wrap"><Stepper tab={state.tab} go={go} /></div></div>}
         <AnimatePresence mode="wait" custom={custom} initial={false}
           onExitComplete={() => window.scrollTo({ top: 0, left: 0, behavior: "instant" })}>
           <motion.div key={state.tab} custom={custom} variants={pageVariants} initial="enter" animate="show" exit="exit">

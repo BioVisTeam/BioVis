@@ -13,6 +13,7 @@ import Histogram from "../../../d3-visualisations/shared/Histogram.jsx";
 import Legend from "../components/Legend.jsx";
 import HoverCard from "../components/HoverCard.jsx";
 import Question from "../components/Question.jsx";
+import Controls, { Control } from "../components/Controls.jsx";
 
 export default function Q1() {
   const data = useData();
@@ -51,14 +52,17 @@ export default function Q1() {
   return (
     <Question
       title="Q1. Prevalence across US counties"
+      by={QBY.q1.by}
       question={QBY.q1.question}
       answer="It varies widely. For diabetes, the middle 80% of counties range from 8.7% to 14.2% (median 10.7%), and Oglala Lakota County, SD, has the highest value of the counties that have estimates for diabetes (23.8%)."
       read="Each map colours counties by five equal-count classes (quintiles) of one condition. Colours compare a county's rank within that condition, not equal prevalence across conditions. Printed class breaks sit under the legend. Hatched gray means no estimate (Kentucky, Pennsylvania and Loving County, TX); missing is never zero. Brush the histogram to keep only counties in a range; counties outside it fade on all five maps."
       shows={[
-        "Diabetes: median 10.7% (p10 to p90 8.7 to 14.2%); lowest Douglas, CO (6.0%), highest Oglala Lakota, SD (23.8%).",
-        "High blood pressure: median 32.8% (28.4 to 39.8%). Obesity: median 38.2% (31.4 to 43.0%).",
-        "Coronary heart disease: median 5.9% (5.0 to 7.0%). COPD: median 6.8% (5.2 to 9.1%).",
-        "Oglala Lakota County, SD is the highest county for diabetes, coronary heart disease and COPD.",
+        ["Wide spread for every condition.", "The highest county is 2.5 to 4.7 times the lowest. Diabetes runs from 6.0% (Douglas, CO) to 23.8% (Oglala Lakota, SD); COPD from 3.2% (Los Alamos, NM) to 15.0% (Oglala Lakota, SD)."],
+        ["Typical values (median, with the middle 80% of counties).", "Diabetes 10.7% (8.7 to 14.2%); high blood pressure 32.8% (28.4 to 39.8%); obesity 38.2% (31.4 to 43.0%); coronary heart disease 5.9% (5.0 to 7.0%); COPD 6.8% (5.2 to 9.1%)."],
+        ["The darkest counties cluster in the South.", "Georgia and Mississippi are among the five states with the most top-fifth counties for all five conditions. Louisiana, Alabama, Arkansas, Tennessee, Oklahoma and West Virginia also recur in the top fifth, which is why the five small maps look so alike."],
+        ["The same places lead several lists.", "Oglala Lakota County, SD is the highest county for diabetes, coronary heart disease and COPD. Holmes County, MS is highest for high blood pressure and Perry County, AL for obesity."],
+        ["The lowest values are in a few metro and Colorado counties.", "Douglas and Boulder, CO, Los Alamos, NM, Falls Church, VA and San Francisco, CA each hold the lowest value for one condition."],
+        ["Brush to compare.", "Drag across the histogram to keep only a range of values. The counties outside it fade on all six maps at once, so you can see where, for example, the top 10% of diabetes counties sit for the other conditions."],
       ]}
       caveats={[
         "PLACES values are modeled from survey and census inputs, not counted cases. They are age-adjusted.",
@@ -66,7 +70,7 @@ export default function Q1() {
         "PLACES 2025 and SVI 2022 (ACS 2018-2022) cover different periods.",
       ]}
     >
-      <CondPicker />
+      <Controls><Control label="Condition"><CondPicker /></Control></Controls>
       <div className="q1-main">
         <div>
           <h2>{COND_LABEL[cond]}, age-adjusted, by county</h2>
