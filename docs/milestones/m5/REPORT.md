@@ -145,7 +145,7 @@ As in every milestone, each member was responsible for two questions from start 
 | Member | Contribution |
 |---|---|
 | **Pratyush Chatterjee** | Q1 and Q2; also led the shared React dashboard (layout, shared state, Overview map) and its deployment, and restyled Q3 and Q4 for the dashboard. |
-| **Xinyu Liu** | Q3 and Q4 (county SVI join, Spearman correlations, D3 scatterplot and heatmap); wrote this final summary. |
+| **Xinyu Liu** | Q3 and Q4 (county SVI join, Spearman correlations, D3 scatterplot and heatmap); prepared this final summary with Claude Code (see section 9). |
 | **Nouf Aljomiha** | Q5 and Q6 (tract transformation and EDA, the tract scatterplot, quadrant counts and the Q6 screen). |
 
 Each member made the analytical and design decisions for their own questions. We consider this division of work equal.
@@ -162,6 +162,19 @@ I used OpenAI ChatGPT (GPT-6.2 Sol) and Codex (GPT-6.2 Sol) to assist with D3 im
 * **Dashboard integration and writing:** Codex assisted in adapting the Observable D3 visualizations into the team's React dashboard. ChatGPT also helped review the grammar but did not draft the Q3/Q4 write-up.
 
 **Division of Work (Human vs. AI):** I wrote the core D3 code except for the adaptive horizontal label positioning for Q3 and made all the high-level decisions on my own, for example, the analytical approach, visualization design, and interaction requirements for both Q3 and Q4, while AI assisted with technical implementation for Q4, debugging, and language revision as described above. The visual restyling of Q3 and Q4 in Milestone 4 was completed by Pratyush Chatterjee.
+
+**Milestone 5 (added December 9, 2026, after the summary PDF was submitted):** I used Anthropic Claude Code (Claude Opus 5.5) to carry out the Milestone 5 changes that I decided on in response to the Milestone 4 feedback, and to prepare the final summary, focusing on the following tasks:
+
+* **Dashboard changes:** Following my instructions, Claude Code edited the React components and styles: the sticky question step bar, the order of the next-page tiles, the new Key findings page, the expanded "What it shows" lists, the "Built by" line on each question page, a single "Adjust" strip for the controls with fewer boxes around the results, and fonts bundled with the site. It drafted the text of the Key findings page and the "What it shows" lists and computed the new numbers in them from the dashboard data (`app/public/data`).
+* **Deployment:** Claude Code fixed the GitHub Pages build after the Census website refused the 2023 Iowa tract file; the build now uses the 2022 file for that state.
+* **Final summary:** Claude Code drafted the Milestone 5 summary (`docs/milestones/m5/REPORT.md` and its PDF), took the dashboard screenshots in it, and revised the text where I asked for changes.
+* **Repository work:** Claude Code made the file edits, commits and pushes to GitHub for me, which is why those commits list Claude Opus 5.5 as a co-author. It also copied Nouf's revised AI statement into the README and the AI use page, and published a separate preview copy of the dashboard for review.
+
+**Division of Work (Human vs. AI), Milestone 5:**
+
+* **Project direction:** All high-level decisions were my own, including which Milestone 4 feedback to address, how each change should look and behave, and what the final summary should cover. I told Claude Code what to modify; it carried out the changes in the code and the text.
+* **Implementation:** The Milestone 5 code changes, the deployment fix and the repository operations listed above were carried out by Claude Code.
+* **Review:** I reviewed all of Claude Code's changes to the dashboard and the final summary together with my teammates before submitting them.
 
 ### Nouf Aljomiha
 
