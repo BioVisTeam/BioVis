@@ -46,7 +46,7 @@ export function parseTract(d) {
   }
   for (const k of SVI_KEYS) o[k] = num(d[k]);
   // Estimated affected adults = crude % x adults 18+. Kept unrounded so the Q6 counts match
-  // plan.md; round only when displayed.
+  // reference values in tests/q6.test.js; round only when displayed.
   for (const c of CONDITIONS) {
     o[`${c.key}_affected`] = o[c.key] == null || o.pop18plus == null ? null : (o[c.key] / 100) * o.pop18plus;
   }

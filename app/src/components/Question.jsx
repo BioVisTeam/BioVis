@@ -1,4 +1,4 @@
-// Same layout for every question tab (plan.md section 2):
+// Same layout for every question tab:
 // question, who built it, one-line answer, D3 view(s), what it shows, how to read it, caveats.
 // "What it shows" is always open and sits right under the charts: it is the page's main text.
 // Each point is a string or [lead, text]; the lead is printed in bold so the list can be skimmed.

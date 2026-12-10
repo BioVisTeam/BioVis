@@ -1,5 +1,5 @@
 // One place for condition names, SVI measures, colours and NYC geography.
-// The five conditions are the same everywhere in the app (plan.md section 0).
+// The five conditions are the same everywhere in the app.
 
 export const CONDITIONS = [
   { key: "DIABETES", label: "Diabetes" },
@@ -59,7 +59,7 @@ export const NYC_FIPS = Object.keys(NYC_COUNTIES);
 export const BOROUGHS = ["Bronx", "Brooklyn", "Manhattan", "Queens", "Staten Island"];
 
 // Tracts with fewer adults than this are flagged, kept on the map (hatched), and
-// left out of statistics and the Q6 selection (plan.md section 0).
+// left out of statistics and the Q6 selection.
 export const SMALL_TRACT_ADULTS = 500;
 
 // The six questions, defined once: nav menu, stepper, home cards, next-page tiles and each Qn page use this.

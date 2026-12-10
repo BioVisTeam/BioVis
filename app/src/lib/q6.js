@@ -1,4 +1,4 @@
-// Q6: "places for closer review". Plan.md section 6 is the spec.
+// Q6: "places for closer review".
 //
 // Eligible  = crude estimate present AND at least 500 adults (nationally).
 // Criteria, each "top X%" among eligible tracts (cutoffs are national):
