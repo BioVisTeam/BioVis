@@ -1,4 +1,4 @@
-// One shared state for every view (plan.md section 3). Hover, brush, condition and
+// One shared state for every view. Hover, brush, condition and
 // Q6 settings live here, so a change in one view updates the others.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { PAGE_ORDER } from "../lib/constants.js";

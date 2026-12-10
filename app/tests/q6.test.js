@@ -1,4 +1,4 @@
-// Checks the Q6 worked default against plan.md section 6 (diabetes, X = 10%, k = 2).
+// Checks the Q6 worked default against its reference values (diabetes, X = 10%, k = 2).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -13,7 +13,7 @@ const us = parseTractCsv(load("us_tracts.csv"));
 const nyc = parseTractCsv(load("nyc_tracts.csv"));
 const isNycId = (id) => id.startsWith("36") && ["005", "047", "061", "081", "085"].includes(id.slice(2, 5));
 
-test("US default counts match plan.md", () => {
+test("US default counts match the reference values", () => {
   assert.equal(us.length, 83522);
   const r = q6Compute(us, "DIABETES", 0.1, 2);
   assert.equal(r.eligible, 78615);
@@ -25,7 +25,7 @@ test("US default counts match plan.md", () => {
   assert.ok(Math.abs(r.cutoffs.svi - 0.9) < 1e-9);
 });
 
-test("US single-criterion and overlap counts match plan.md", () => {
+test("US single-criterion and overlap counts match the reference values", () => {
   const r1 = q6Compute(us, "DIABETES", 0.1, 1);
   assert.equal(r1.selected, 17433, "OR (k=1)");
   const r3 = q6Compute(us, "DIABETES", 0.1, 3);
@@ -37,7 +37,7 @@ test("US single-criterion and overlap counts match plan.md", () => {
   );
 });
 
-test("NYC default counts match plan.md (same national cutoffs)", () => {
+test("NYC default counts match the reference values (same national cutoffs)", () => {
   assert.equal(nyc.length, 2231);
   const r = q6Compute(us, "DIABETES", 0.1, 2);
   const nycSelected = [...r.state].filter(([id, s]) => isNycId(id) && s === "selected").length;
